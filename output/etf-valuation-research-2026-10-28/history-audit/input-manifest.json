@@ -1,0 +1,122 @@
+[
+  {
+    "file": "csi-perf-000300.json.gz",
+    "bytes": 104416,
+    "sha256": "5206e9ba236e3e8df8e9f1479f8935466ae799a7bb51855c1e7b0cf1217f7baf",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/csi-perf.raw"
+  },
+  {
+    "file": "legu-week-000300.json.gz",
+    "bytes": 15727,
+    "sha256": "5ba4b94e3ed2a377fce453a872515da340927c03ec4f51dcc8694257a0dc2572",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-full-000300.SH.raw"
+  },
+  {
+    "file": "legu-month-000300-pe.json.gz",
+    "bytes": 9558,
+    "sha256": "c7a746f4e6e3a80415b84247113ba0c68c81edeb0df692a75f97c1e8a6ebb28e",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000300.SH-pe.raw"
+  },
+  {
+    "file": "legu-month-000300-pb.json.gz",
+    "bytes": 4000,
+    "sha256": "303d0a66c3a5ca3022a22ab07611c24ba6ff75aecd152621c32aea30a35c5c3b",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000300.SH-pb.raw"
+  },
+  {
+    "file": "csi-000300.xls",
+    "bytes": 8192,
+    "sha256": "4c25777367234a6736dfc69fc1dbd28affdb104dfe4aa241ec99544572bd18aa",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/csi-300-xls.raw"
+  },
+  {
+    "file": "csi-factsheet-000300.pdf",
+    "bytes": 457366,
+    "sha256": "38e1d50e5cf0018afc0cfe7b46bf25faa21de839d4d0e269ce4084575cb00bbc",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/csi-factsheet-300.pdf"
+  },
+  {
+    "file": "csi-perf-000905.json.gz",
+    "bytes": 107224,
+    "sha256": "ad256a03774d536adc70dee55f05cb04dbd4ed05c2b4e53d70eb532c9e689f2b",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/csi-perf-000905.json"
+  },
+  {
+    "file": "legu-week-000905.json.gz",
+    "bytes": 16168,
+    "sha256": "2920a6324e104e325f20e99e76e0308e331b34eba5341746549d941bb228e8f2",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-full-000905.SH.raw"
+  },
+  {
+    "file": "legu-month-000905-pe.json.gz",
+    "bytes": 9097,
+    "sha256": "68555152f14fa48326721595660826a2a0e6394238e6d22970e3fbf364f91e4c",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000905.SH-pe.raw"
+  },
+  {
+    "file": "legu-month-000905-pb.json.gz",
+    "bytes": 3721,
+    "sha256": "5ceb55c0d3c777429419ec6b945944c546aae2acf56542919e7afa34fbbd6bd5",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000905.SH-pb.raw"
+  },
+  {
+    "file": "csi-000905.xls",
+    "bytes": 8192,
+    "sha256": "c21df0ac9f401a99795f88634160e6325b2d9311b5ed2024c3286a6c8ece9a9f",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/csi-500-xls.raw"
+  },
+  {
+    "file": "csi-factsheet-000905.pdf",
+    "bytes": 447550,
+    "sha256": "c880994cfad5f34f59b5ad3f16c4de4ab60e93d1fa4e627a83c777f7f7a8d683",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/csi-factsheet-500.pdf"
+  },
+  {
+    "file": "csi-perf-000015.json.gz",
+    "bytes": 98697,
+    "sha256": "9c0f73c43d62bd371ba47eb62664f1c86808579e0252cf030989ec5a7ec62971",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/csi-perf-000015.json"
+  },
+  {
+    "file": "legu-week-000015.json.gz",
+    "bytes": 14788,
+    "sha256": "3268136351ea6009245fdb764c7e6b2656b9c485bc666fb69708fbf0929047c8",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-full-000015.SH.raw"
+  },
+  {
+    "file": "legu-month-000015-pe.json.gz",
+    "bytes": 9307,
+    "sha256": "a1f939ef359a29a468b1a4fc4dd294cd07a788e21aa854688c7fa159ec3304dd",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000015.SH-pe.raw"
+  },
+  {
+    "file": "legu-month-000015-pb.json.gz",
+    "bytes": 3798,
+    "sha256": "d46c4b175dbac72f29e70afae2761417b92edd35b136aeea9186602b9908d51f",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/legu-000015.SH-pb.raw"
+  },
+  {
+    "file": "csi-000015.xls",
+    "bytes": 8192,
+    "sha256": "0619cc27ca940cbb4a00ce1f7d79b8f214ea1321b5dd5057ef43886061a0ac8e",
+    "source_capture": "/private/tmp/fitgrid-valuation-research/csi-div-xls.raw"
+  },
+  {
+    "file": "csi-factsheet-000015.pdf",
+    "bytes": 438596,
+    "sha256": "2fdbdc7fdab77ec3d11078da77757aa6f10eac66111f044b39cb6dfb51b0bf3e",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/csi-factsheet-div.pdf"
+  },
+  {
+    "file": "legu-hsi.json.gz",
+    "bytes": 4147,
+    "sha256": "73c05c30453e14e3882fb8a66b2436b62e0ec77fce9184082ad1098d7ea6bd6f",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/legu-hsi.json"
+  },
+  {
+    "file": "nikkei-guide.pdf",
+    "bytes": 538206,
+    "sha256": "286ae9d7379ef83679f7a04fb79e7aaf42d59815abb4ffea7475cd1642ff7f58",
+    "source_capture": "/private/tmp/fitgrid-valuation-history-audit/nikkei-guide.pdf"
+  }
+]

@@ -445,7 +445,6 @@ function InvitationFrame({ step, children }: { step: "verify" | "account" | "sig
             <strong>FitGrid</strong>
           </Link>
           <div className={styles.headerActions}>
-            <span className={styles.publicLabel}>PUBLIC ACCESS</span>
             <ThemeToggle />
           </div>
         </header>

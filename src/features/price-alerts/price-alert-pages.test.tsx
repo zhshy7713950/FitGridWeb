@@ -299,27 +299,61 @@ it("groups all conditions for a product under one identity and cached quote", as
   expect(within(product).getByRole("group", { name: "提醒：向下触及 6" })).toHaveTextContent("向下触及 6");
 });
 
-it("adds a reminder in its product card without searching and keeps failed input for retry", async () => {
+it("adds a reminder from its product card drawer without searching and keeps failed input for retry", async () => {
   const user = userEvent.setup();
   const created: AlertDTO = { ...rule, id: "rule-2", condition: { kind: "price", direction: "down", targetPrice: "6" }, enabled: false };
   api.create.mockRejectedValueOnce(new ClientApiError(409, "ALERT_DUPLICATE", "该产品已存在相同提醒"))
     .mockResolvedValueOnce(created);
   render(<AlertListPage />);
-  await user.click(await screen.findByRole("button", { name: "增加更多提醒" }));
-  await user.type(screen.getByLabelText("目标价格"), "6");
-  await user.selectOptions(screen.getByLabelText("触发方向"), "down");
-  await user.click(screen.getByRole("button", { name: "保存提醒" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("已存在相同提醒");
-  expect(screen.getByLabelText("目标价格")).toHaveValue("6");
-  expect(screen.getByLabelText("触发方向")).toHaveValue("down");
-  await user.click(screen.getByRole("button", { name: "保存提醒" }));
+  await user.click(await screen.findByRole("button", { name: "+ 增加" }));
+  const drawer = await screen.findByRole("dialog", { name: /新增提醒 · 黄金 ETF/ });
+  await user.type(within(drawer).getByLabelText("目标价格"), "6");
+  await user.selectOptions(within(drawer).getByLabelText("触发方向"), "down");
+  await user.click(within(drawer).getByRole("button", { name: "保存提醒" }));
+  expect(await within(drawer).findByRole("alert")).toHaveTextContent("已存在相同提醒");
+  expect(within(drawer).getByLabelText("目标价格")).toHaveValue("6");
+  expect(within(drawer).getByLabelText("触发方向")).toHaveValue("down");
+  await user.click(within(drawer).getByRole("button", { name: "保存提醒" }));
   expect(await screen.findByText("2 条提醒")).toBeInTheDocument();
-  expect(screen.queryByLabelText("目标价格")).not.toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(api.create).toHaveBeenLastCalledWith({ instrumentId: "inst-1", condition: created.condition, enabled: false });
   expect(api.search).not.toHaveBeenCalled(); expect(api.resolve).not.toHaveBeenCalled(); expect(push).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "增加更多提醒" }));
-  expect(screen.getByLabelText("目标价格")).toHaveValue("");
-  expect(screen.getByLabelText("保存后启用")).not.toBeChecked();
+  await user.click(screen.getByRole("button", { name: "+ 增加" }));
+  const reopened = await screen.findByRole("dialog", { name: /新增提醒 · 黄金 ETF/ });
+  expect(within(reopened).getByLabelText("目标价格")).toHaveValue("");
+  expect(within(reopened).getByLabelText("保存后启用")).not.toBeChecked();
+});
+
+it("filters rules by status, displays trigger gap progress, and opens detail & create drawers", async () => {
+  const user = userEvent.setup();
+  const pausedRule: AlertDTO = { ...rule, id: "rule-paused", enabled: false, condition: { kind: "price", direction: "down", targetPrice: "6.20" } };
+  api.list.mockResolvedValue({ items: [rule, pausedRule], status: { calendarWarnings: [], nextRunAt: null, lastScan: null } });
+  api.resolve.mockResolvedValue(rule.instrument);
+  api.create.mockResolvedValue({ ...rule, id: "rule-3", condition: { kind: "price", direction: "up", targetPrice: "7.10" } });
+
+  render(<AlertListPage />);
+  await screen.findByText("全部 (2)");
+  expect(screen.getByText("即将触发")).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "已暂停 (1)" }));
+  expect(screen.queryByRole("group", { name: "提醒：向上触及 6.92" })).not.toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "提醒：向下触及 6.20" })).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "全部 (2)" }));
+  await user.click(within(screen.getByRole("group", { name: "提醒：向上触及 6.92" })).getByRole("button", { name: "详情" }));
+  const detailDrawer = await screen.findByRole("dialog", { name: /黄金 ETF · 向上触及 6.92/ });
+  expect(await within(detailDrawer).findByLabelText("触发价格")).toHaveTextContent("触发价 ¥6.920");
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "创建提醒" }));
+  const createDrawer = await screen.findByRole("dialog", { name: "创建股价提醒" });
+  await user.type(within(createDrawer).getByLabelText("产品代码或名称"), "518880");
+  await user.click(within(createDrawer).getByRole("button", { name: "搜索产品" }));
+  await user.click(await within(createDrawer).findByRole("button", { name: /确认选择/ }));
+  await user.type(within(createDrawer).getByLabelText("目标价格"), "7.10");
+  await user.click(within(createDrawer).getByRole("button", { name: "保存提醒" }));
+  expect(await screen.findByText("3 条提醒")).toBeInTheDocument();
 });
 
 it("saves successive conditions on the new page without navigating or changing products", async () => {

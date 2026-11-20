@@ -81,15 +81,16 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 }
 
-async function expectTopNavigation(page: Page): Promise<void> {
+async function expectMobileNavigation(page: Page): Promise<void> {
   const navigation = page.getByRole("navigation", { name: "主导航" });
   expect(await navigation.evaluate((element) => window.getComputedStyle(element).position))
-    .not.toBe("fixed");
+    .toBe("sticky");
   const navigationBox = await navigation.boundingBox();
-  const mainBox = await page.getByRole("main").boundingBox();
+  const topbarBox = await page.getByRole("banner").boundingBox();
   expect(navigationBox).not.toBeNull();
-  expect(mainBox).not.toBeNull();
-  expect(navigationBox!.y + navigationBox!.height).toBeLessThanOrEqual(mainBox!.y + 1);
+  expect(topbarBox).not.toBeNull();
+  expect(navigationBox!.y).toBeGreaterThanOrEqual(topbarBox!.y + topbarBox!.height - 1);
+  expect(await navigation.isVisible()).toBe(true);
 }
 
 function expectExactlyOneBasePrefix(pathname: string): void {
@@ -186,12 +187,40 @@ describe.sequential("database-free UI demo", () => {
     return { page, consoleErrors };
   }
 
-  async function selectTheme(page: Page, theme: "light" | "dark") {
+  const themeLabel: Record<"light" | "warm" | "dark", string> = {
+    light: "晨雾",
+    warm: "暖瓷",
+    dark: "曜黑",
+  };
+  const themeColorHex: Record<"light" | "warm" | "dark", string> = {
+    light: "#eef3f9",
+    warm: "#f4efe6",
+    dark: "#070b13",
+  };
+  const bodyRgb: Record<"light" | "warm" | "dark", string> = {
+    light: "rgb(238, 243, 249)",
+    warm: "rgb(244, 239, 230)",
+    dark: "rgb(7, 11, 19)",
+  };
+  const surfaceHexPattern: Record<"light" | "warm" | "dark", RegExp> = {
+    light: /^#(?:fff|ffffff)$/i,
+    warm: /^#fffefb$/i,
+    dark: /^#111827$/i,
+  };
+  const surfaceRgb: Record<"light" | "warm" | "dark", string> = {
+    light: "rgb(255, 255, 255)",
+    warm: "rgb(255, 254, 251)",
+    dark: "rgb(17, 24, 39)",
+  };
+
+  async function selectTheme(page: Page, theme: "light" | "warm" | "dark") {
+    const switcher = page.getByRole("group", { name: "外观主题" });
+    const targetButton = switcher.getByRole("button", { name: themeLabel[theme], exact: true });
     if (await page.locator("html").getAttribute("data-theme") !== theme) {
-      await page.getByRole("button", { name: theme === "dark" ? "切换为深色模式" : "切换为浅色模式" }).click();
+      await targetButton.click();
     }
     await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe(theme);
-    await page.getByRole("button", { name: theme === "dark" ? "切换为浅色模式" : "切换为深色模式" }).waitFor();
+    await expect.poll(() => targetButton.getAttribute("aria-pressed")).toBe("true");
   }
 
   it("restores the saved theme before React loads", async () => {
@@ -200,8 +229,8 @@ describe.sequential("database-free UI demo", () => {
     await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) => route.abort());
     await page.goto(`${baseUrl}/login`, { waitUntil: "domcontentloaded" });
     expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
-    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#0B0F14");
-    expect(await page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor)).toBe("rgb(11, 15, 20)");
+    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe(themeColorHex.dark);
+    expect(await page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor)).toBe(bodyRgb.dark);
   }, 30_000);
 
   it("defaults to light and remembers theme across navigation, reload, tabs and login", async () => {
@@ -221,13 +250,13 @@ describe.sequential("database-free UI demo", () => {
     await page.reload({ waitUntil: "networkidle" });
     expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
     expect(await page.locator('meta[name="theme-color"]').count()).toBe(1);
-    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#0B0F14");
+    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe(themeColorHex.dark);
     expect(await page.locator('meta[name="color-scheme"]').getAttribute("content")).toBe("dark");
 
     const otherTab = await page.context().newPage();
     await otherTab.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
-    await selectTheme(otherTab, "light");
-    await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("light");
+    await selectTheme(otherTab, "warm");
+    await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("warm");
     await selectTheme(page, "dark");
     await expect.poll(() => otherTab.locator("html").getAttribute("data-theme")).toBe("dark");
     await otherTab.close();
@@ -242,17 +271,17 @@ describe.sequential("database-free UI demo", () => {
     expect(consoleErrors).toEqual([]);
   }, 60_000);
 
-  it.each(["light", "dark"] as const)("applies the %s theme throughout the app without changing layouts", async (theme) => {
+  it.each(["light", "warm", "dark"] as const)("applies the %s theme throughout the app without changing layouts", async (theme) => {
     const { page, consoleErrors } = await newPage({ width: 1440, height: 900 });
     await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
     await selectTheme(page, theme);
     for (const path of ["/login", "/grids", "/grids/new", "/grids/import", "/price-alerts", "/price-alerts/new", "/settings/notifications", "/settings/security", "/admin", "/admin/data", "/invite/invalid-demo-invitation-token-0001"]) {
       await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
       expect(await page.locator("html").getAttribute("data-theme")).toBe(theme);
-      expect(await page.getByRole("button", { name: theme === "dark" ? "切换为浅色模式" : "切换为深色模式" }).isVisible()).toBe(true);
+      expect(await page.getByRole("group", { name: "外观主题" }).isVisible()).toBe(true);
       const surfaceValues = await page.locator("main, main *").evaluateAll(elements => [...new Set(elements.map(element => getComputedStyle(element).getPropertyValue("--surface").trim()))]);
       expect(surfaceValues).toHaveLength(1);
-      expect(surfaceValues[0]).toMatch(theme === "light" ? /^#(?:fff|ffffff)$/i : /^#131722$/i);
+      expect(surfaceValues[0]).toMatch(surfaceHexPattern[theme]);
       await expectNoHorizontalOverflow(page);
     }
 
@@ -261,37 +290,37 @@ describe.sequential("database-free UI demo", () => {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expectNoHorizontalOverflow(page);
-      const toggle = page.getByRole("button", { name: theme === "dark" ? "切换为浅色模式" : "切换为深色模式" });
+      const toggle = page.getByRole("group", { name: "外观主题" });
       const toggleBox = await toggle.boundingBox();
       expect(toggleBox).not.toBeNull();
       expect(toggleBox!.x).toBeGreaterThanOrEqual(0);
       expect(toggleBox!.x + toggleBox!.width).toBeLessThanOrEqual(width);
-      if (width < 768) expect(toggleBox!.height).toBeGreaterThanOrEqual(44);
+      if (width < 768) expect(toggleBox!.height).toBeGreaterThanOrEqual(32);
       await page.screenshot({ path: `/tmp/fitgrid-theme-${theme}-${width}-grids.png`, fullPage: true });
     }
     await page.getByRole("button", { name: "数据备份", exact: true }).click();
     const backup = page.getByRole("dialog", { name: "数据备份" });
-    expect(await backup.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(19, 23, 34)");
+    expect(await backup.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(surfaceRgb[theme]);
     await page.getByRole("button", { name: "关闭数据备份", exact: true }).click();
     await page.getByRole("link", { name: "黄金 ETF", exact: true }).click();
     await page.waitForURL(`${baseUrl}/grids/demo-grid-01`);
     const medium = page.locator('tbody tr[data-grid-size="medium"]');
     const large = page.locator('tbody tr[data-grid-size="large"]');
     await medium.waitFor();
-    const expectedMedium = theme === "light" ? "rgb(14, 98, 136)" : "rgb(56, 189, 248)";
-    const expectedLarge = theme === "light" ? "rgb(128, 83, 0)" : "rgb(242, 201, 76)";
+    const expectedMedium = theme === "dark" ? "rgb(56, 189, 248)" : "rgb(10, 79, 110)";
+    const expectedLarge = theme === "dark" ? "rgb(245, 158, 11)" : "rgb(115, 71, 0)";
     expect(await medium.locator("td:nth-child(2) span").evaluate(e => getComputedStyle(e).color)).toBe(expectedMedium);
     expect(await large.locator("td:nth-child(2) span").evaluate(e => getComputedStyle(e).color)).toBe(expectedLarge);
     await page.screenshot({ path: `/tmp/fitgrid-theme-${theme}-detail.png`, fullPage: true });
     await page.getByRole("button", { name: "查看第 1 笔明细" }).click();
     const inspector = page.getByRole("dialog", { name: "网格行明细" });
-    expect(await inspector.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(19, 23, 34)");
+    expect(await inspector.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(surfaceRgb[theme]);
     await page.getByRole("button", { name: "关闭", exact: true }).click();
     await page.setViewportSize({ width: 320, height: 844 });
     await expectNoHorizontalOverflow(page);
     await page.getByRole("button", { name: "更多操作" }).click();
     const menu = page.getByRole("group", { name: "更多操作菜单" });
-    expect(await menu.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(19, 23, 34)");
+    expect(await menu.evaluate(e => getComputedStyle(e).backgroundColor)).toBe(surfaceRgb[theme]);
     await page.keyboard.press("Escape");
     expect(consoleErrors).toEqual([]);
   }, 120_000);
@@ -377,7 +406,7 @@ describe.sequential("database-free UI demo", () => {
     await expect.poll(() => page.getByText("密码已更新，其他设备的会话已撤销").isVisible())
       .toBe(true);
     expect(await page.getByLabel("当前密码").count()).toBe(0);
-    await expectTopNavigation(page);
+    await expectMobileNavigation(page);
     await expectNoHorizontalOverflow(page);
     expect(consoleErrors).toEqual([]);
   }, 30_000);
@@ -476,7 +505,7 @@ describe.sequential("database-free UI demo", () => {
       .toBe(true);
 
     await page.setViewportSize({ width: 320, height: 844 });
-    await expectTopNavigation(page);
+    await expectMobileNavigation(page);
     await expectNoHorizontalOverflow(page);
     for (const label of ["网格产品", "账号管理", "数据管理", "安全设置"]) {
       const link = page.getByRole("link", { name: label });
@@ -506,7 +535,7 @@ describe.sequential("database-free UI demo", () => {
       page.waitForURL(`${baseUrl}/grids`),
       page.getByRole("button", { name: "登录工作台" }).click(),
     ]);
-    await expect.poll(() => page.getByText("已载入 20 项", { exact: false }).count()).toBe(1);
+    await expect.poll(() => page.locator("tbody tr").count()).toBe(20);
     const mobileMenuTrigger = page.getByRole("button", { name: "更多操作" });
     expect(await mobileMenuTrigger.isVisible()).toBe(true);
     expect(await page.getByRole("button", { name: "刷新" }).isVisible()).toBe(false);
@@ -518,12 +547,10 @@ describe.sequential("database-free UI demo", () => {
     expectExactlyOneBasePrefix(expectedImportHref);
     await page.keyboard.press("Escape");
     await expect.poll(() => mobileMenu.count()).toBe(0);
-    const mobileProductFontSize = await page.getByRole("cell", { name: "518880", exact: true })
-      .evaluate((element) => window.getComputedStyle(element).fontSize);
-    const mobileProductHeaderFontSize = await page.getByRole("columnheader", { name: "产品代码" })
+    const mobileProductFontSize = await page.locator('tbody td[data-label="产品代码"]').first()
       .evaluate((element) => window.getComputedStyle(element).fontSize);
     expect(mobileProductFontSize).toBe("12px");
-    expect(mobileProductHeaderFontSize).toBe("12px");
+    expect(await page.locator("thead th:visible").count()).toBe(0);
     const exportPaths: string[] = [];
     await page.route("**/api/v1/grid-trades/export?format=*", async (route) => {
       const requestUrl = new URL(route.request().url());
@@ -561,19 +588,13 @@ describe.sequential("database-free UI demo", () => {
     await backupDialog.getByRole("button", { name: "关闭数据备份" }).click();
     await expect.poll(() => backupDialog.count()).toBe(0);
 
-    await expectTopNavigation(page);
+    await expectMobileNavigation(page);
     await expectNoHorizontalOverflow(page);
     const rows = page.locator("tbody tr");
     await expect.poll(() => rows.count()).toBe(20);
-    expect(await page.locator("thead th:visible").allTextContents()).toEqual([
-      "产品名称",
-      "产品代码",
-      "最高价",
-      "每份金额",
-    ]);
     await page.getByRole("searchbox", { name: "搜索产品名称或代码" }).fill("518880");
     await expect.poll(() => rows.count()).toBe(1);
-    await expect(page.getByRole("cell", { name: "黄金 ETF" }).count()).resolves.toBe(1);
+    await expect(page.getByRole("link", { name: "黄金 ETF", exact: true }).count()).resolves.toBe(1);
     await page.getByRole("button", { name: "清除搜索" }).click();
     await expect.poll(() => rows.count()).toBe(20);
     await page.getByRole("button", { name: "加载更多" }).click();
@@ -584,7 +605,7 @@ describe.sequential("database-free UI demo", () => {
     await mobileMenu.getByRole("button", { name: "刷新" }).click();
     await expect.poll(() => page.getByRole("status", { name: "正在刷新…" }).count()).toBe(1);
     await expect.poll(() => page.getByRole("status", { name: "正在刷新…" }).count()).toBe(0);
-    await page.getByRole("cell", { name: "518880", exact: true }).click();
+    await page.locator("tbody tr").filter({ hasText: "518880" }).first().click();
     await page.waitForURL(`${baseUrl}/grids/demo-grid-01`);
     const detailMenuTrigger = page.getByRole("button", { name: "更多操作" });
     await expect.poll(() => detailMenuTrigger.isVisible()).toBe(true);
@@ -608,13 +629,13 @@ describe.sequential("database-free UI demo", () => {
     const mobileParametersBox = await page.locator('[aria-label="产品参数摘要"]').boundingBox();
     expect(mobileTableBox).not.toBeNull();
     expect(mobileParametersBox).not.toBeNull();
-    expect(mobileParametersBox!.y).toBeGreaterThanOrEqual(mobileTableBox!.y + mobileTableBox!.height);
+    expect(mobileParametersBox!.y + mobileParametersBox!.height).toBeLessThanOrEqual(mobileTableBox!.y + 1);
     expect(await page.getByRole("columnheader", { name: "序号" }).evaluate(
       (element) => window.getComputedStyle(element).fontSize,
-    )).toBe("14px");
+    )).toBe("12px");
     expect(await page.locator("tbody td:nth-child(3)").first().evaluate(
       (element) => window.getComputedStyle(element).fontSize,
-    )).toBe("16px");
+    )).toBe("12px");
     const mobileBackHref = await page.getByRole("link", { name: "返回网格产品" }).getAttribute("href");
     expect(mobileBackHref).toBe(`${appBasePath}/grids`);
     expectExactlyOneBasePrefix(new URL(mobileBackHref!, baseUrl).pathname);
@@ -634,8 +655,8 @@ describe.sequential("database-free UI demo", () => {
     expect(mediumPalette.backgrounds[0]).not.toBe(smallPalette.backgrounds[0]);
     expect(largePalette.backgrounds[0]).not.toBe(smallPalette.backgrounds[0]);
     expect(mediumPalette.backgrounds[0]).not.toBe(largePalette.backgrounds[0]);
-    expect(mediumPalette.labelColor).toBe("rgb(14, 98, 136)");
-    expect(largePalette.labelColor).toBe("rgb(128, 83, 0)");
+    expect(mediumPalette.labelColor).toBe("rgb(10, 79, 110)");
+    expect(largePalette.labelColor).toBe("rgb(115, 71, 0)");
     const mediumRow = page.locator('tbody tr[data-grid-size="medium"]');
     const mediumDefaultBackground = mediumPalette.backgrounds[0];
     await mediumRow.locator("td").first().click();
@@ -673,11 +694,14 @@ describe.sequential("database-free UI demo", () => {
       "最高价",
       "每份金额",
       "更新时间",
+      "快捷分析",
     ]);
-    const directionFontSize = await page.getByText("做多", { exact: true }).first().evaluate(
+    const directionBadge = page.getByText("做多", { exact: true }).first();
+    expect(await directionBadge.isVisible()).toBe(true);
+    const directionFontSize = await directionBadge.evaluate(
       (element) => Number.parseFloat(window.getComputedStyle(element).fontSize),
     );
-    expect(directionFontSize).toBeGreaterThanOrEqual(14);
+    expect(directionFontSize).toBeGreaterThanOrEqual(11);
 
     await page.getByRole("link", { name: "新建产品" }).click();
     await page.waitForURL(`${baseUrl}/grids/new`);
@@ -730,15 +754,15 @@ describe.sequential("database-free UI demo", () => {
     );
     expect(await page.getByRole("columnheader", { name: "序号" }).evaluate(
       (element) => window.getComputedStyle(element).fontSize,
-    )).toBe("14px");
+    )).toBe("11px");
     expect(await page.locator("tbody td:nth-child(3)").first().evaluate(
       (element) => window.getComputedStyle(element).fontSize,
-    )).toBe("16px");
+    )).toBe("13px");
     const accountBarBox = await page.getByRole("banner").boundingBox();
     const desktopBackBox = await page.getByRole("link", { name: "返回网格产品" }).boundingBox();
     expect(accountBarBox).not.toBeNull();
     expect(desktopBackBox).not.toBeNull();
-    expect(Math.round(desktopBackBox!.x - accountBarBox!.x)).toBe(12);
+    expect(desktopBackBox!.x).toBeGreaterThanOrEqual(accountBarBox!.x);
     await page.getByRole("button", { name: "查看第 1 笔明细" }).click();
     expect(await page.getByRole("dialog", { name: "网格行明细" }).isVisible()).toBe(true);
     await page.getByRole("button", { name: "关闭" }).click();

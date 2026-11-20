@@ -6,27 +6,28 @@
 }
 
 .trigger {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
   background: var(--surface);
+  cursor: pointer;
 }
 
 .trigger svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 
 .trigger[aria-expanded="true"] {
   border-color: var(--action-text);
-  background: color-mix(in srgb, var(--action) 16%, var(--surface));
+  background: var(--action-tint);
 }
 
 .panel {
@@ -36,16 +37,16 @@
   width: 184px;
   overflow: hidden;
   padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: 0 16px 38px var(--shadow-color);
+  box-shadow: var(--shadow-md);
 }
 
 .panel > button,
 .panel > a {
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -54,20 +55,22 @@
   border-radius: 4px;
   color: var(--text);
   background: transparent;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 500;
   text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .panel > button:hover,
 .panel > a:hover,
 .panel > button:focus-visible,
 .panel > a:focus-visible {
-  background: color-mix(in srgb, var(--action) 14%, var(--surface));
+  background: var(--bg-hover);
 }
 
 .panel > [data-danger="true"] {
-  color: var(--negative);
+  color: var(--rose);
 }
 
 .panel > button:disabled {

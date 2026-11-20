@@ -20,7 +20,6 @@ export function LoginBrand() {
         </svg>
       </div>
       <div className={styles.brandText}>
-        <p className={styles.eyebrow}>Rule-based strategy workspace</p>
         <h1>让每一道网格<br />都有清晰依据</h1>
         <p className={styles.brandCopy}>集中管理参数、档位与计算结果，只保留对策略决策有用的信息。</p>
       </div>

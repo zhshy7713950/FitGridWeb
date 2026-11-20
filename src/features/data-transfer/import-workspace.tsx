@@ -462,7 +462,6 @@ export function ImportWorkspace({ controller: injectedController }: ImportWorksp
       <div className={styles.workspaceContent}>
         <header className={styles.heading}>
           <div>
-            <span className={styles.eyebrow}>Data transfer</span>
             <h1>导入网格数据</h1>
           </div>
           <p>选择文件后先预检，再决定如何处理当前账号中的同代码产品。</p>

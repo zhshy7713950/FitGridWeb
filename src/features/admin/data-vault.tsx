@@ -280,7 +280,6 @@ function BackupDialog({
         tabIndex={-1}
       >
         <form onSubmit={submit} noValidate>
-          <span>Portable custody / 01</span>
           <h2 id={titleId}>创建便携备份</h2>
           <p id={descriptionId}>当前密码确认操作者身份；独立备份密码用于迁移和灾难恢复。</p>
           <div className={styles.vaultFields}>
@@ -393,7 +392,6 @@ function RestoreConfirmationDialog({
         tabIndex={-1}
       >
         <form onSubmit={submit} noValidate>
-          <span>Production replacement / final</span>
           <h2 id={titleId}>确认整库恢复</h2>
           <p id={descriptionId}>这会用已验证备份替换整座生产数据库，所有现有会话都会失效。</p>
           <div className={styles.downtimeWarning}>预计服务会短暂离线。开始后请勿关闭页面。</div>
@@ -775,7 +773,6 @@ export function DataVault({
     <section className={styles.dataVault} aria-labelledby="data-vault-title">
       <header className={styles.vaultHeading}>
         <div>
-          <span>Data custody / production</span>
           <h2 id="data-vault-title">数据保险库</h2>
         </div>
         <p>创建可迁移的加密快照，或用已验证快照替换整座服务器数据库。</p>
@@ -783,7 +780,6 @@ export function DataVault({
 
       <div className={styles.vaultControls}>
         <section className={styles.vaultControl} aria-labelledby="backup-control-title">
-          <div className={styles.controlIndex}>01 / SEAL</div>
           <h3 id="backup-control-title">创建与保管</h3>
           <p>快照覆盖账号、会话、邀请、产品、策略与数据库结构。</p>
           <LifecycleRail job={backupJob} />
@@ -803,7 +799,6 @@ export function DataVault({
         </section>
 
         <section className={`${styles.vaultControl} ${styles.restoreControl}`} aria-labelledby="restore-control-title">
-          <div className={styles.controlIndex}>02 / REPLACE</div>
           <h3 id="restore-control-title">上传与整库恢复</h3>
           <p>先隔离解密并检查；只有通过预检的文件才能进入生产替换。</p>
           <form className={styles.restoreUpload} onSubmit={submitUpload} noValidate>
@@ -852,7 +847,6 @@ export function DataVault({
         <section className={styles.restorePreview} aria-labelledby="restore-preview-title">
           <header>
             <div>
-              <span>Verified manifest / immutable</span>
               <h3 id="restore-preview-title">恢复预检已通过</h3>
             </div>
             <strong>完整性检查通过</strong>
@@ -899,7 +893,6 @@ export function DataVault({
       <section className={styles.backupLedger} aria-labelledby="backup-history-title">
         <header>
           <div>
-            <span>Retained copies / max 5</span>
             <h3 id="backup-history-title">历史备份</h3>
           </div>
           <span>{backups.length} / 5</span>

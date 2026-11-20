@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("AppShell", () => {
-  it("exposes one application navigation and the current account", () => {
+  it("exposes one application navigation and the current account without legacy connection fluff", () => {
     render(
       <AppShell user={{ id: "u1", username: "admin", role: "admin", status: "active" }}>
         <h1>网格产品</h1>
@@ -30,7 +30,9 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveTextContent("网格产品");
     expect(screen.getByText("admin")).toBeInTheDocument();
     expect(screen.getByText("管理员")).toBeInTheDocument();
+    expect(screen.queryByText("安全连接")).not.toBeInTheDocument();
     expect(screen.queryByText("导入")).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "外观主题" })).toBeInTheDocument();
   });
 
   it("keeps the account bar and primary navigation before page content", () => {
@@ -100,6 +102,7 @@ describe("AppShell", () => {
   it.each([
     ["/grids", "网格产品"],
     ["/grids/grid-1/edit", "网格产品"],
+    ["/grids/grid-1/valuation", "网格产品"],
     ["/settings/security", "安全设置"],
     ["/price-alerts/demo/edit", "股价提醒"],
     ["/settings/notifications", "通知设置"],
@@ -162,6 +165,7 @@ describe("AppShell", () => {
     ["/grids/new", "返回网格产品", "/grids"],
     ["/grids/import", "返回网格产品", "/grids"],
     ["/grids/grid-1/edit", "返回产品详情", "/grids/grid-1"],
+    ["/grids/grid-1/valuation", "返回产品详情", "/grids/grid-1"],
   ])("shows the hierarchical back link at %s", (pathname, label, href) => {
     usePathname.mockReturnValue(pathname);
 
@@ -189,6 +193,7 @@ describe("AppShell", () => {
     },
   );
 });
+
 it("keeps the active destination visible in the mobile navigation strip", () => {
   const scrollIntoView = vi.fn();
   const original = HTMLElement.prototype.scrollIntoView;
@@ -198,5 +203,7 @@ it("keeps the active destination visible in the mobile navigation strip", () => 
     render(<AppShell user={{ id: "u1", username: "member", role: "member", status: "active" }}><h1>通知设置</h1></AppShell>);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
     expect(scrollIntoView.mock.instances[0]).toBe(screen.getByRole("link", { current: "page" }));
-  } finally { HTMLElement.prototype.scrollIntoView = original; }
+  } finally {
+    HTMLElement.prototype.scrollIntoView = original;
+  }
 });

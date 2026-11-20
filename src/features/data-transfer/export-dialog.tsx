@@ -162,7 +162,6 @@ export function ExportDialog({
       >
         <header className={styles.header}>
           <div>
-            <span className={styles.eyebrow}>Account export</span>
             <h2 id={titleId}>数据备份</h2>
           </div>
           <button ref={closeRef} type="button" disabled={busy} onClick={close}>

@@ -195,10 +195,11 @@ function DeleteConfirmation({
       >
         <header className={styles.deleteHeader}>
           <div>
-            <span className={styles.deleteEyebrow}>Permanent deletion</span>
             <h2 id={titleId}>永久删除产品</h2>
           </div>
-          <button type="button" aria-label="关闭" disabled={deleting} onClick={close}>×</button>
+          <button type="button" aria-label="关闭" disabled={deleting} onClick={close}>
+            ×
+          </button>
         </header>
 
         <div className={styles.deleteBody}>
@@ -206,8 +207,16 @@ function DeleteConfirmation({
             此操作不可撤销。产品参数与所有网格计算结果都将永久删除。
           </p>
           <dl className={styles.deleteIdentity}>
-            <div><dt>产品名称</dt><dd>{displayName(detail)}</dd></div>
-            <div><dt>产品代码</dt><dd><code>{detail.productCode}</code></dd></div>
+            <div>
+              <dt>产品名称</dt>
+              <dd>{displayName(detail)}</dd>
+            </div>
+            <div>
+              <dt>产品代码</dt>
+              <dd>
+                <code>{detail.productCode}</code>
+              </dd>
+            </div>
           </dl>
           <label htmlFor={`${titleId}-confirmation`}>输入产品代码确认</label>
           <input
@@ -228,7 +237,9 @@ function DeleteConfirmation({
         </div>
 
         <footer className={styles.deleteControls}>
-          <button type="button" disabled={deleting} onClick={close}>取消</button>
+          <button type="button" disabled={deleting} onClick={close}>
+            取消
+          </button>
           <button
             type="button"
             className={styles.confirmDelete}
@@ -308,7 +319,11 @@ export function GridDetail({ id }: { id: string }) {
           <strong>{error.message}</strong>
           {error.requestId ? <small>请求 ID：{error.requestId}</small> : null}
         </div>
-        {error.retryable ? <button type="button" onClick={reload}>重试</button> : null}
+        {error.retryable ? (
+          <button type="button" onClick={reload}>
+            重试
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -326,11 +341,7 @@ export function GridDetail({ id }: { id: string }) {
 
 export function GridDetailLoading() {
   return (
-    <div
-      className={`${styles.detail} ${styles.pageStatus}`}
-      role="status"
-      aria-label="正在打开产品…"
-    >
+    <div className={`${styles.detail} ${styles.pageStatus}`} role="status" aria-label="正在打开产品…">
       <div className={styles.pageStatusIndicator}>
         <span className={styles.spinner} aria-hidden="true" />
         <span>正在打开产品…</span>
@@ -354,19 +365,20 @@ export function GridDetailView({
   const restoreFocusRef = useRef(false);
   const restoreDeleteFocusRef = useRef(false);
   const items = detail.calculation.items;
-  const selectedIndex = selectedSequence === null
-    ? null
-    : items.findIndex((item) => item.sequence === selectedSequence);
+  const selectedIndex =
+    selectedSequence === null ? null : items.findIndex((item) => item.sequence === selectedSequence);
   const inspectorOpen = selectedIndex !== null && selectedIndex >= 0;
   const modalOpen = inspectorOpen || deleteOpen;
   const transactionColumns = detail.isShort
     ? [...sellColumns, ...buyColumns]
     : [...buyColumns, ...sellColumns];
   const columns = [...transactionColumns, ...resultColumns];
+
   const closeInspector = useCallback(() => {
     restoreFocusRef.current = true;
     setSelectedSequence(null);
   }, []);
+
   const closeDelete = useCallback(() => {
     restoreDeleteFocusRef.current = true;
     setDeleteOpen(false);
@@ -386,6 +398,10 @@ export function GridDetailView({
     }
   }, [deleteOpen]);
 
+  const mediumBigLabel = `${
+    detail.input.mediumAmplitude === null ? "关闭" : `${detail.input.mediumAmplitude}%`
+  } / ${detail.input.bigAmplitude === null ? "关闭" : `${detail.input.bigAmplitude}%`}`;
+
   return (
     <section
       className={styles.detail}
@@ -400,81 +416,93 @@ export function GridDetailView({
         inert={modalOpen ? true : undefined}
       >
         <header className={styles.heading}>
-        <div className={styles.titleBlock}>
-          <Link href="/grids" className={styles.backLink}>网格产品 / {detail.productCode}</Link>
-          <h1 id="grid-detail-title">{displayName(detail)}</h1>
-          <div className={styles.identityLine}>
-            <code>{detail.productCode}</code>
-            <span className={detail.isShort ? styles.short : styles.long}>
-              {detail.isShort ? "做空" : "做多"}
-            </span>
+          <div className={styles.titleBlock}>
+            <Link href="/grids" className={styles.backLink}>
+              网格产品 / {detail.productCode}
+            </Link>
+            <div className={styles.titleIdentity}>
+              <h1 id="grid-detail-title">{displayName(detail)}</h1>
+              <code className={styles.codePill}>{detail.productCode}</code>
+              <span className={detail.isShort ? styles.short : styles.long}>
+                {detail.isShort ? "做空" : "做多"}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className={styles.actions}>
-          <button
-            type="button"
-            disabled={recalculating}
-            aria-busy={recalculating}
-            onClick={() => void onRecalculate()}
-          >
-            {recalculating ? "正在计算…" : "重新计算"}
-          </button>
-          <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
-          <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
-          <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>创建股价提醒</Link>
-          <button
-            className={styles.deleteAction}
-            type="button"
-            onClick={(event) => {
-              deleteTriggerRef.current = event.currentTarget;
-              setDeleteOpen(true);
-            }}
-          >
-            删除产品
-          </button>
-        </div>
-        <MobileActionMenu label="更多操作" triggerRef={mobileMenuTriggerRef}>
-          <button
-            type="button"
-            disabled={recalculating}
-            aria-busy={recalculating}
-            onClick={() => void onRecalculate()}
-          >
-            {recalculating ? "正在计算…" : "重新计算"}
-          </button>
-          <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
-          <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
-          <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>创建股价提醒</Link>
-          <button
-            type="button"
-            data-danger="true"
-            onClick={() => {
-              deleteTriggerRef.current = mobileMenuTriggerRef.current;
-              setDeleteOpen(true);
-            }}
-          >
-            删除产品
-          </button>
-        </MobileActionMenu>
+
+          <div className={styles.actions}>
+            <button
+              type="button"
+              disabled={recalculating}
+              aria-busy={recalculating}
+              onClick={() => void onRecalculate()}
+            >
+              {recalculating ? "正在计算…" : "重新计算"}
+            </button>
+            <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
+            <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
+            <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>
+              创建股价提醒
+            </Link>
+            <button
+              className={styles.deleteAction}
+              type="button"
+              onClick={(event) => {
+                deleteTriggerRef.current = event.currentTarget;
+                setDeleteOpen(true);
+              }}
+            >
+              删除产品
+            </button>
+          </div>
+
+          <MobileActionMenu label="更多操作" triggerRef={mobileMenuTriggerRef}>
+            <button
+              type="button"
+              disabled={recalculating}
+              aria-busy={recalculating}
+              onClick={() => void onRecalculate()}
+            >
+              {recalculating ? "正在计算…" : "重新计算"}
+            </button>
+            <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
+            <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
+            <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>
+              创建股价提醒
+            </Link>
+            <button
+              type="button"
+              data-danger="true"
+              onClick={() => {
+                deleteTriggerRef.current = mobileMenuTriggerRef.current;
+                setDeleteOpen(true);
+              }}
+            >
+              删除产品
+            </button>
+          </MobileActionMenu>
         </header>
 
         <dl className={styles.instrumentStrip} aria-label="产品参数摘要">
-        <div>
-          <dt>最高价格</dt>
-          <dd>{formatDecimal(detail.maxPrice)}</dd>
-        </div>
-        <div>
-          <dt>每份金额</dt>
-          <dd>{formatDecimal(detail.perShare)}</dd>
-        </div>
-        <div>
-          <dt>档位幅度</dt>
-          <dd>{formatDecimal(detail.input.gearAmplitude)}%</dd>
-        </div>
-        <div>
-          <dt>最大振幅</dt>
-          <dd>{detail.input.maxAmplitude}%</dd>
-        </div>
+          <div>
+            <dt>最高价格</dt>
+            <dd>{formatDecimal(detail.maxPrice)}</dd>
+          </div>
+          <div>
+            <dt>每份金额</dt>
+            <dd>{formatDecimal(detail.perShare)}</dd>
+          </div>
+          <div>
+            <dt>档位幅度</dt>
+            <dd>{formatDecimal(detail.input.gearAmplitude)}%</dd>
+          </div>
+          <div>
+            <dt>中网 / 大网</dt>
+            <dd>{mediumBigLabel}</dd>
+          </div>
+          <div>
+            <dt>最大振幅</dt>
+            <dd>{detail.input.maxAmplitude}%</dd>
+          </div>
         </dl>
 
         {actionError ? (
@@ -495,84 +523,125 @@ export function GridDetailView({
 
         <div className={styles.tableRegion} role="region" aria-label="网格计算结果" tabIndex={0}>
           <table className={styles.financialTable}>
-          <caption className={styles.srOnly}>产品 {displayName(detail)} 的网格计算结果</caption>
-          <thead>
-            <tr>
-              <th scope="col">序号</th>
-              <th scope="col">种类</th>
-              <th scope="col">档位</th>
-              {columns.map((column) => (
-                <th
-                  scope="col"
-                  key={column.key}
-                  data-trade-side={"side" in column ? column.side : undefined}
-                >
-                  {column.label}
+            <caption className={styles.srOnly}>产品 {displayName(detail)} 的网格计算结果</caption>
+            <thead>
+              <tr className={styles.groupHeadRow}>
+                <th scope="colgroup" colSpan={3} className={styles.groupHead}>
+                  档位配置
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, index) => {
-              const selected = index === selectedIndex;
-              return (
-                <tr
-                  key={`${item.sequence}-${item.gridType}`}
-                  className={selected ? styles.selectedRow : undefined}
-                  data-grid-size={gridTypeSize[item.gridType]}
-                  onClick={(event) => {
-                    rowTriggerRef.current = event.currentTarget.querySelector("button");
-                    setSelectedSequence(item.sequence);
-                  }}
-                >
-                  <td>
-                    <button
-                      type="button"
-                      className={styles.rowButton}
-                      aria-label={`查看第 ${item.sequence} 笔明细`}
-                      aria-pressed={selected}
-                    >
-                      {item.sequence}
-                    </button>
-                  </td>
-                  <td>
-                    <span className={`${styles.gridType} ${styles[`gridType${item.gridType}`]}`}>
-                      {gridTypeLabel[item.gridType]}
-                    </span>
-                  </td>
-                  <td>{formatDecimal(item.gear)}%</td>
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      data-trade-side={"side" in column ? column.side : undefined}
-                    >
-                      {column.key === "profitRate"
-                        ? formatRatioAsPercent(item[column.key])
-                        : formatDecimal(item[column.key])}
-                      {"suffix" in column ? column.suffix : ""}
+                {detail.isShort ? (
+                  <>
+                    <th scope="colgroup" colSpan={3} className={`${styles.groupHead} ${styles.colSep}`}>
+                      卖出目标计划
+                    </th>
+                    <th scope="colgroup" colSpan={3} className={`${styles.groupHead} ${styles.colSep}`}>
+                      买入委托计划
+                    </th>
+                  </>
+                ) : (
+                  <>
+                    <th scope="colgroup" colSpan={3} className={`${styles.groupHead} ${styles.colSep}`}>
+                      买入委托计划
+                    </th>
+                    <th scope="colgroup" colSpan={3} className={`${styles.groupHead} ${styles.colSep}`}>
+                      卖出目标计划
+                    </th>
+                  </>
+                )}
+                <th scope="colgroup" colSpan={4} className={`${styles.groupHead} ${styles.colSep}`}>
+                  预期收益与留存
+                </th>
+              </tr>
+              <tr>
+                <th scope="col">序号</th>
+                <th scope="col">种类</th>
+                <th scope="col">档位</th>
+                {columns.map((column, idx) => (
+                  <th
+                    scope="col"
+                    key={column.key}
+                    className={idx === 0 || idx === 3 || idx === 6 ? styles.colSep : undefined}
+                    data-trade-side={"side" in column ? column.side : undefined}
+                  >
+                    {column.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, index) => {
+                const selected = index === selectedIndex;
+                return (
+                  <tr
+                    key={`${item.sequence}-${item.gridType}`}
+                    className={selected ? styles.selectedRow : undefined}
+                    data-grid-size={gridTypeSize[item.gridType]}
+                    onClick={(event) => {
+                      rowTriggerRef.current = event.currentTarget.querySelector("button");
+                      setSelectedSequence(item.sequence);
+                    }}
+                  >
+                    <td>
+                      <button
+                        type="button"
+                        className={styles.rowButton}
+                        aria-label={`查看第 ${item.sequence} 笔明细`}
+                        aria-pressed={selected}
+                      >
+                        {item.sequence}
+                      </button>
                     </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr aria-label="计算汇总">
-              <th scope="row" colSpan={3}>计算汇总</th>
-              {detail.isShort ? (
-                <>
-                  <td colSpan={3}>总盈利 <strong>{formatDecimal(detail.calculation.totalProfitAmount)}</strong></td>
-                  <td colSpan={3} data-trade-side="buy">买入总金额 <strong>{formatDecimal(detail.calculation.totalBuyAmount)}</strong></td>
-                </>
-              ) : (
-                <>
-                  <td colSpan={3} data-trade-side="buy">买入总金额 <strong>{formatDecimal(detail.calculation.totalBuyAmount)}</strong></td>
-                  <td colSpan={3}>总盈利 <strong>{formatDecimal(detail.calculation.totalProfitAmount)}</strong></td>
-                </>
-              )}
-              <td colSpan={4}>总盈利率 <strong>{formatRatioAsPercent(detail.calculation.totalProfitRate)}%</strong></td>
-            </tr>
-          </tfoot>
+                    <td>
+                      <span className={`${styles.gridType} ${styles[`gridType${item.gridType}`]}`}>
+                        {gridTypeLabel[item.gridType]}
+                      </span>
+                    </td>
+                    <td>{formatDecimal(item.gear)}%</td>
+                    {columns.map((column, idx) => (
+                      <td
+                        key={column.key}
+                        className={idx === 0 || idx === 3 || idx === 6 ? styles.colSep : undefined}
+                        data-trade-side={"side" in column ? column.side : undefined}
+                      >
+                        {column.key === "profitRate"
+                          ? formatRatioAsPercent(item[column.key])
+                          : formatDecimal(item[column.key])}
+                        {"suffix" in column ? column.suffix : ""}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr aria-label="计算汇总">
+                <th scope="row" colSpan={3}>
+                  计算汇总
+                </th>
+                {detail.isShort ? (
+                  <>
+                    <td colSpan={3} className={styles.colSep}>
+                      总盈利 <strong>{formatDecimal(detail.calculation.totalProfitAmount)}</strong>
+                    </td>
+                    <td colSpan={3} className={styles.colSep} data-trade-side="buy">
+                      买入总金额 <strong>{formatDecimal(detail.calculation.totalBuyAmount)}</strong>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td colSpan={3} className={styles.colSep} data-trade-side="buy">
+                      买入总金额 <strong>{formatDecimal(detail.calculation.totalBuyAmount)}</strong>
+                    </td>
+                    <td colSpan={3} className={styles.colSep}>
+                      总盈利 <strong>{formatDecimal(detail.calculation.totalProfitAmount)}</strong>
+                    </td>
+                  </>
+                )}
+                <td colSpan={4} className={styles.colSep}>
+                  总盈利率 <strong>{formatRatioAsPercent(detail.calculation.totalProfitRate)}%</strong>
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
@@ -586,7 +655,6 @@ export function GridDetailView({
           onClose={closeInspector}
         />
       ) : null}
-
 
       {deleteOpen ? (
         <DeleteConfirmation detail={detail} onConfirm={onDelete} onClose={closeDelete} />

@@ -1,7 +1,7 @@
 .layer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 50;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -15,60 +15,62 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
+  backdrop-filter: blur(2px);
   cursor: default;
 }
 
 .dialog {
   position: relative;
-  width: min(100%, 560px);
+  width: min(100%, 540px);
   max-height: calc(100dvh - 36px);
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--panel-radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   color: var(--text);
   background: var(--surface);
-  box-shadow: 0 20px 52px var(--shadow-color);
+  box-shadow: var(--shadow-md);
 }
 
 .header {
-  min-height: 70px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 13px 16px 13px 18px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
   background: var(--surface-raised);
 }
 
-.eyebrow {
-  color: var(--action-text);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .header h2 {
-  margin: 5px 0 0;
-  font-family: "Arial Narrow", "Aptos Narrow", "PingFang SC", sans-serif;
-  font-size: 22px;
-  letter-spacing: -0.035em;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
 }
 
 .header button,
 .formatRow button {
-  min-height: 40px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
   background: var(--surface);
   cursor: pointer;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.header button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .header button:disabled,
@@ -80,10 +82,10 @@
 
 .intro {
   margin: 0;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-muted);
-  font-size: 11px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -94,33 +96,42 @@
 }
 
 .formatRow {
-  min-height: 82px;
+  min-height: 76px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
+}
+
+.formatRow:last-child {
+  border-bottom: 0;
 }
 
 .formatRow h3 {
   margin: 0;
   font-size: 13px;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .formatRow p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .formatRow button {
-  min-width: 176px;
-  border-color: var(--action-text);
+  min-width: 172px;
+  border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
+}
+
+.formatRow button:hover:not(:disabled) {
+  background: var(--action-hover);
 }
 
 .feedback {
@@ -130,16 +141,17 @@
   gap: 9px;
   margin: 0;
   padding: 10px 18px;
+  border-top: 1px solid var(--border);
   color: var(--text);
-  background: color-mix(in srgb, var(--action) 7%, var(--surface));
-  font-size: 11px;
+  background: var(--action-tint);
+  font-size: 12px;
 }
 
 .spinner {
   width: 15px;
   height: 15px;
   flex: 0 0 auto;
-  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--line));
+  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--border));
   border-top-color: var(--action-text);
   border-radius: 50%;
   animation: export-spin 0.7s linear infinite;
@@ -152,11 +164,11 @@
 .error {
   margin: 12px 18px 16px;
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--negative) 52%, var(--line));
-  border-radius: 4px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--negative) 8%, var(--surface));
-  font-size: 11px;
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-sm);
+  color: var(--rose);
+  background: var(--rose-bg);
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -169,16 +181,19 @@
 .error small {
   margin-top: 4px;
   color: var(--text-muted);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
-@media (max-width: 620px) {
+@media (max-width: 767px) {
   .layer {
-    padding: 10px;
+    align-items: end;
+    padding: 0;
   }
 
   .dialog {
-    max-height: calc(100dvh - 20px);
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 18px 18px 0 0;
   }
 
   .formatRow {
@@ -188,5 +203,6 @@
 
   .formatRow button {
     width: 100%;
+    min-height: 44px;
   }
 }

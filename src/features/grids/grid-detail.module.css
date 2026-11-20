@@ -1,15 +1,15 @@
 .detail {
-  --detail-ink: var(--canvas);
+  --detail-ink: var(--surface-raised);
   --detail-surface: var(--surface);
-  --detail-line: var(--line);
+  --detail-line: var(--border);
   --detail-text: var(--text);
   --detail-action: var(--action);
   --detail-medium-grid: var(--grid-medium);
   --detail-large-grid: var(--grid-large);
-  --detail-long: var(--positive);
-  --detail-short: var(--negative);
-  --detail-buy: var(--negative);
-  --detail-sell: var(--positive);
+  --detail-long: var(--emerald);
+  --detail-short: var(--rose);
+  --detail-buy: var(--rose);
+  --detail-sell: var(--emerald);
   --detail-muted: var(--text-muted);
 
   min-width: 0;
@@ -20,69 +20,90 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
 .heading {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 18px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .titleBlock {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .backLink {
   color: var(--detail-muted);
   font-size: 11px;
-  letter-spacing: 0.04em;
   text-decoration: none;
 }
 
 .backLink:hover {
-  color: var(--detail-text);
+  color: var(--action-text);
 }
 
-.heading h1 {
-  margin: 6px 0;
-  overflow: hidden;
-  font-family: "Arial Narrow", "Roboto Condensed", "PingFang SC", sans-serif;
-  font-size: clamp(25px, 3vw, 34px);
-  font-stretch: condensed;
-  letter-spacing: -0.045em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.identityLine {
+.titleIdentity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  color: var(--detail-muted);
-  font-size: 11px;
+  gap: 10px;
 }
 
-.identityLine code,
-.identityLine .long,
-.identityLine .short {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+.heading h1 {
+  margin: 0;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.codePill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+.long,
+.short {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid transparent;
 }
 
 .long {
-  color: var(--detail-long);
+  color: var(--emerald);
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
 }
 
 .short {
-  color: var(--detail-short);
+  color: var(--rose);
+  background: var(--rose-bg);
+  border-color: var(--rose-border);
 }
 
 .actions {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -90,27 +111,50 @@
 .actions a,
 .loadError button,
 .inspector button {
-  min-height: 40px;
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 13px;
-  border: 1px solid var(--detail-line);
-  border-radius: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--detail-text);
   background: var(--detail-surface);
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.actions button:hover:not(:disabled),
+.actions a:hover,
+.loadError button:hover,
+.inspector button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .actions button:first-child {
-  border-color: var(--action-text);
-  background: var(--detail-action);
+  border-color: var(--action);
+  background: var(--action);
   color: var(--on-action);
+  font-weight: 600;
+}
+
+.actions button:first-child:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .actions .deleteAction {
-  color: var(--detail-short);
+  color: var(--rose);
+}
+
+.actions .deleteAction:hover:not(:disabled) {
+  background: var(--rose-bg);
+  border-color: var(--rose-border);
 }
 
 .actions button:disabled,
@@ -123,39 +167,38 @@
   cursor: wait;
 }
 
+/* ---------------- 5-Cell Parameter Bar ---------------- */
 .instrumentStrip {
-  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
-  margin: 0 0 14px;
-  border: 1px solid var(--detail-line);
-  border-left: 3px solid var(--detail-action);
-  background: var(--detail-surface);
-  border-radius: var(--panel-radius);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .instrumentStrip div {
   min-width: 0;
-  padding: 11px 14px;
-  border-right: 1px solid var(--detail-line);
-}
-
-.instrumentStrip div:last-child {
-  border-right: 0;
+  padding: 12px 16px;
+  background: var(--surface);
 }
 
 .instrumentStrip dt {
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   color: var(--detail-muted);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
 }
 
 .instrumentStrip dd {
   margin: 0;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .actionError,
@@ -164,11 +207,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
-  padding: 11px 13px;
-  border: 1px solid var(--detail-short);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--detail-short) 8%, transparent);
+  padding: 11px 14px;
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-sm);
+  color: var(--rose);
+  background: var(--rose-bg);
+  font-size: 12px;
 }
 
 .actionError small,
@@ -181,10 +225,11 @@
 .recalculateOverlay {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 40;
   display: grid;
   place-items: center;
   background: var(--overlay);
+  backdrop-filter: blur(2px);
 }
 
 .recalculateIndicator {
@@ -193,15 +238,15 @@
   justify-content: center;
   gap: 10px;
   min-width: 156px;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 18px;
-  border: 1px solid var(--detail-line);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--detail-text);
   background: var(--detail-surface);
-  box-shadow: 0 14px 36px var(--shadow-color);
+  box-shadow: var(--shadow-md);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .spinner {
@@ -228,6 +273,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--detail-line);
+  border-radius: var(--radius-md);
   color: var(--detail-muted);
   background: var(--detail-surface);
 }
@@ -238,46 +284,54 @@
   gap: 10px;
   color: var(--detail-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
+/* ---------------- Grouped Financial Plan Table ---------------- */
 .tableRegion {
   max-width: 100%;
   overflow: auto;
   border: 1px solid var(--detail-line);
-  border-radius: var(--panel-radius);
+  border-radius: var(--radius-md);
   background: var(--detail-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .financialTable {
   width: 100%;
-  min-width: 1300px;
+  min-width: 1100px;
   border-collapse: collapse;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .financialTable th,
 .financialTable td {
-  height: 44px;
-  padding: 8px 11px;
-  border-right: 1px solid color-mix(in srgb, var(--detail-line) 72%, transparent);
+  padding: 10px 12px;
   border-bottom: 1px solid var(--detail-line);
   text-align: right;
   white-space: nowrap;
 }
 
 .financialTable th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   color: var(--detail-muted);
-  background: var(--detail-surface);
-  font-family: Inter, "PingFang SC", system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: 0.03em;
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.groupHeadRow .groupHead {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  padding: 7px 10px;
+}
+
+.colSep {
+  border-left: 1px solid var(--border);
 }
 
 .financialTable th:first-child,
@@ -285,14 +339,14 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 58px;
+  min-width: 54px;
   text-align: center;
   background: var(--detail-surface);
 }
 
-.financialTable thead th:first-child {
+.financialTable thead tr:nth-child(2) th:first-child {
   z-index: 3;
-  background: var(--detail-surface);
+  background: var(--surface-raised);
 }
 
 .financialTable th:nth-child(2),
@@ -300,16 +354,13 @@
   text-align: left;
 }
 
-.financialTable tbody tr:hover td {
-  background: color-mix(in srgb, var(--detail-action) 5%, transparent);
-}
-
 .financialTable tbody tr {
   cursor: pointer;
 }
 
+.financialTable tbody tr:hover td,
 .financialTable tbody tr:focus-within td {
-  background: color-mix(in srgb, var(--detail-action) 8%, transparent);
+  background: var(--bg-hover);
 }
 
 .financialTable [data-trade-side="buy"],
@@ -327,45 +378,39 @@
   color: inherit;
 }
 
-.financialTable tbody tr.selectedRow td {
-  background: color-mix(in srgb, var(--detail-action) 10%, transparent);
+.financialTable tbody tr[data-grid-size="medium"] td {
+  background: color-mix(in srgb, var(--detail-medium-grid) 5%, var(--detail-surface));
+}
+
+.financialTable tbody tr[data-grid-size="large"] td {
+  background: color-mix(in srgb, var(--detail-large-grid) 5%, var(--detail-surface));
+}
+
+.financialTable tbody tr[data-grid-size="medium"]:hover td,
+.financialTable tbody tr[data-grid-size="medium"]:focus-within td {
+  background: color-mix(in srgb, var(--detail-medium-grid) 10%, var(--detail-surface));
+}
+
+.financialTable tbody tr[data-grid-size="large"]:hover td,
+.financialTable tbody tr[data-grid-size="large"]:focus-within td {
+  background: color-mix(in srgb, var(--detail-large-grid) 10%, var(--detail-surface));
+}
+
+.financialTable tbody tr.selectedRow td,
+.financialTable tbody tr[data-grid-size="medium"].selectedRow td,
+.financialTable tbody tr[data-grid-size="large"].selectedRow td {
+  background: var(--action-tint);
 }
 
 .financialTable tbody tr.selectedRow td:first-child {
   box-shadow: inset 3px 0 0 var(--detail-action);
 }
 
-.financialTable tbody tr[data-grid-size="medium"] td {
-  background: color-mix(in srgb, var(--detail-medium-grid) 12%, var(--detail-surface));
-}
-
-.financialTable tbody tr[data-grid-size="large"] td {
-  background: color-mix(in srgb, var(--detail-large-grid) 12%, var(--detail-surface));
-}
-
-.financialTable tbody tr[data-grid-size="medium"]:hover td,
-.financialTable tbody tr[data-grid-size="medium"]:focus-within td {
-  background: color-mix(in srgb, var(--detail-medium-grid) 18%, var(--detail-surface));
-}
-
-.financialTable tbody tr[data-grid-size="large"]:hover td,
-.financialTable tbody tr[data-grid-size="large"]:focus-within td {
-  background: color-mix(in srgb, var(--detail-large-grid) 18%, var(--detail-surface));
-}
-
-.financialTable tbody tr[data-grid-size="medium"].selectedRow td {
-  background: color-mix(in srgb, var(--detail-action) 26%, var(--detail-surface));
-}
-
-.financialTable tbody tr[data-grid-size="large"].selectedRow td {
-  background: color-mix(in srgb, var(--detail-large-grid) 22%, var(--detail-surface));
-}
-
 .rowButton {
-  min-width: 34px;
-  min-height: 30px;
+  min-width: 30px;
+  min-height: 26px;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--action-text);
   background: transparent;
   font: inherit;
@@ -376,35 +421,40 @@
 .rowButton[aria-pressed="true"] {
   border-color: var(--action-text);
   color: var(--detail-text);
-  background: color-mix(in srgb, var(--detail-action) 24%, transparent);
+  background: var(--action-tint);
 }
 
 .gridType {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: Inter, "PingFang SC", system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
 }
 
 .gridType::before {
   content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: currentColor;
 }
 
 .gridType1 {
+  background: var(--action-tint);
   color: var(--action-text);
 }
 
 .gridType2 {
+  background: var(--sky-bg);
   color: var(--detail-medium-grid);
 }
 
 .gridType3 {
+  background: var(--amber-bg);
   color: var(--detail-large-grid);
 }
 
@@ -413,9 +463,12 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
+  border-top: 2px solid var(--border-strong);
   border-bottom: 0;
-  background: color-mix(in srgb, var(--detail-action) 10%, transparent);
+  background: var(--surface-raised);
   color: var(--detail-text);
+  font-weight: 700;
+  padding: 11px 12px;
 }
 
 .financialTable tfoot th {
@@ -429,10 +482,31 @@
   color: var(--detail-text);
 }
 
+/* ---------------- Responsive Row Inspector Drawer / Bottom Sheet ---------------- */
+@keyframes drawerIn {
+  from {
+    transform: translateX(24px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(32px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 .inspectorLayer {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .inspectorBackdrop {
@@ -443,60 +517,83 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .inspector {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: min(430px, 92vw);
+  position: relative;
+  width: min(460px, 100vw);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--detail-action);
+  border-left: 1px solid var(--border);
   background: var(--detail-surface);
-  box-shadow: -18px 0 45px var(--shadow-color);
+  box-shadow: var(--shadow-md);
+  animation: drawerIn 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.inspectorHandle {
+  display: none;
 }
 
 .inspectorHeader {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 22px;
-  border-bottom: 1px solid var(--detail-line);
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
 }
 
-.eyebrow {
-  color: var(--action-text);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.inspectorTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .inspectorHeader h2 {
-  margin: 5px 0 0;
-  font-family: "Arial Narrow", "Roboto Condensed", "PingFang SC", sans-serif;
-  font-size: 24px;
-  letter-spacing: -0.035em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.inspectorIndex {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 22px;
-  border-bottom: 1px solid var(--detail-line);
+.inspectorKpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 22px 0;
 }
 
-.inspectorIndex strong {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 13px;
+.inspectorKpi {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+
+.inspectorKpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.inspectorKpi strong {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.inspectorProfit {
+  color: var(--emerald);
 }
 
 .inspectorValues {
   flex: 1;
-  margin: 0;
-  padding: 8px 22px;
+  margin: 16px 22px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   overflow: auto;
 }
 
@@ -504,9 +601,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--detail-line);
+  gap: 16px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inspectorValues div:last-child {
+  border-bottom: 0;
 }
 
 .inspectorValues dt {
@@ -516,29 +617,41 @@
 
 .inspectorValues dd {
   margin: 0;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 18px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.inspectorMetaStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 12px 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .inspectorControls {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding: 16px 22px 22px;
-  border-top: 1px solid var(--detail-line);
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border);
 }
 
 .inspectorControls button:last-child:not(:disabled) {
-  border-color: var(--action-text);
-  background: var(--detail-action);
+  border-color: var(--action);
+  background: var(--action);
   color: var(--on-action);
 }
 
+/* ---------------- Delete Confirmation Modal ---------------- */
 .deleteLayer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 55;
   display: grid;
   place-items: center;
   padding: 20px;
@@ -552,95 +665,86 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
+  backdrop-filter: blur(4px);
 }
 
 .deleteDialog {
   position: relative;
-  width: min(520px, 100%);
+  width: min(480px, 100%);
   overflow: hidden;
-  border: 1px solid var(--detail-line);
-  border-top: 2px solid var(--detail-short);
-  border-radius: var(--panel-radius);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--rose);
+  border-radius: var(--radius-md);
   color: var(--detail-text);
   background: var(--detail-surface);
-  box-shadow: 0 22px 58px var(--shadow-color);
-}
-
-.deleteDialog:focus-visible {
-  outline: 2px solid var(--detail-action);
-  outline-offset: 2px;
+  box-shadow: var(--shadow-md);
 }
 
 .deleteHeader {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 22px 17px;
-  border-bottom: 1px solid var(--detail-line);
-}
-
-.deleteEyebrow {
-  color: var(--detail-short);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
 }
 
 .deleteHeader h2 {
-  margin: 5px 0 0;
-  font-family: "Arial Narrow", "Roboto Condensed", "PingFang SC", sans-serif;
-  font-size: 24px;
-  letter-spacing: -0.035em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .deleteHeader button,
 .deleteControls button {
-  min-height: 40px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border: 1px solid var(--detail-line);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--detail-text);
   background: var(--detail-surface);
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .deleteHeader button {
-  min-width: 40px;
+  min-width: 34px;
   padding: 0;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .deleteBody {
-  padding: 20px 22px;
+  padding: 18px 20px;
 }
 
 .deleteWarning {
-  margin: 0 0 18px;
-  padding: 11px 12px;
-  border-left: 3px solid var(--detail-short);
-  color: var(--detail-text);
-  background: color-mix(in srgb, var(--detail-short) 9%, transparent);
-  font-size: 13px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rose-border);
+  color: var(--rose);
+  background: var(--rose-bg);
+  font-size: 12px;
   line-height: 1.55;
 }
 
 .deleteIdentity {
-  margin: 0 0 18px;
-  border-block: 1px solid var(--detail-line);
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 
 .deleteIdentity div {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--detail-line);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
 }
 
 .deleteIdentity div:last-child {
@@ -649,7 +753,7 @@
 
 .deleteIdentity dt {
   color: var(--detail-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .deleteIdentity dd {
@@ -657,51 +761,39 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .deleteIdentity code {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .deleteBody label {
   display: block;
-  margin-bottom: 7px;
-  color: var(--detail-muted);
+  margin-bottom: 6px;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .deleteBody input {
   width: 100%;
-  min-height: 44px;
+  min-height: 38px;
   padding: 0 12px;
-  border: 1px solid var(--detail-line);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--detail-text);
-  background: var(--detail-ink);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-}
-
-.deleteBody input:focus-visible,
-.deleteHeader button:focus-visible,
-.deleteControls button:focus-visible {
-  outline: 2px solid var(--detail-action);
-  outline-offset: 2px;
-}
-
-.deleteBody input:disabled,
-.deleteHeader button:disabled,
-.deleteControls button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
 }
 
 .deleteError {
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--detail-short);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--detail-short) 8%, transparent);
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-sm);
+  color: var(--rose);
+  background: var(--rose-bg);
+  font-size: 12px;
 }
 
 .deleteError small {
@@ -714,13 +806,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding: 16px 22px 20px;
-  border-top: 1px solid var(--detail-line);
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
 }
 
 .deleteControls .confirmDelete:not(:disabled) {
-  border-color: var(--detail-short);
-  background: var(--detail-short);
+  border-color: var(--rose);
+  background: var(--rose);
   color: var(--on-negative);
 }
 
@@ -733,10 +825,20 @@
   white-space: nowrap;
 }
 
+@media (max-width: 960px) {
+  .instrumentStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 767px) {
   .heading {
-    align-items: center;
-    gap: 14px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .heading h1 {
+    font-size: 18px;
   }
 
   .titleBlock {
@@ -747,52 +849,64 @@
     display: none;
   }
 
-  .instrumentStrip {
-    order: 2;
-    grid-template-columns: 1fr 1fr;
-    margin: 14px 0 0;
+  .instrumentStrip div {
+    padding: 10px 12px;
   }
 
-  .instrumentStrip div:nth-child(2) {
-    border-right: 0;
-  }
-
-  .instrumentStrip div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--detail-line);
-  }
-
-  .tableRegion {
-    order: 1;
-  }
-
-  .financialTable {
-    min-width: 1360px;
-    font-size: 16px;
-  }
-
-  .financialTable th {
+  .instrumentStrip dd {
     font-size: 14px;
   }
 
-  .financialTable tfoot th,
-  .financialTable tfoot td,
-  .gridType {
-    font-size: 16px;
+  .financialTable th,
+  .financialTable td {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .inspectorLayer {
+    align-items: flex-end;
+    justify-content: center;
   }
 
   .inspector {
-    position: fixed;
-    inset: 0;
     width: 100%;
+    height: auto;
+    max-height: 85dvh;
     border-left: 0;
-    box-shadow: none;
+    border-top: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    animation: sheetUp 200ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .inspectorHeader,
-  .inspectorIndex,
-  .inspectorValues,
+  .inspectorHandle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    margin: 8px auto 0;
+    flex-shrink: 0;
+  }
+
+  .inspectorHeader {
+    padding: 12px 16px;
+  }
+
+  .inspectorKpis {
+    padding: 12px 16px 0;
+    gap: 8px;
+  }
+
+  .inspectorValues {
+    margin: 12px 16px 0;
+  }
+
+  .inspectorMetaStrip {
+    padding: 10px 16px;
+  }
+
   .inspectorControls {
-    padding-inline: 16px;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
   }
 
   .deleteLayer {
@@ -802,14 +916,6 @@
 
   .deleteDialog {
     width: 100%;
-    border-inline: 0;
-    border-bottom: 0;
-    border-radius: 4px 4px 0 0;
-  }
-
-  .deleteHeader,
-  .deleteBody,
-  .deleteControls {
-    padding-inline: 16px;
+    border-radius: 18px 18px 0 0;
   }
 }

@@ -179,10 +179,17 @@ describe("GridDetailView", () => {
     expect(screen.queryByText(/android-v2\.1\.0/i)).not.toBeInTheDocument();
   });
 
-  it("renders every financial column, semantic grid labels, and calculation totals", () => {
+  it("renders grouped headers, every financial column, semantic grid labels, and calculation totals", () => {
     render(<GridDetailView detail={detail} onRecalculate={vi.fn()} onDelete={vi.fn()} />);
 
-    const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent);
+    const headerRows = within(screen.getByRole("table").querySelector("thead")!).getAllByRole("row");
+    expect(within(headerRows[0]).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
+      "档位配置",
+      "买入委托计划",
+      "卖出目标计划",
+      "预期收益与留存",
+    ]);
+    const headers = within(headerRows[1]).getAllByRole("columnheader").map((cell) => cell.textContent);
     expect(headers).toEqual([
       "序号",
       "种类",
@@ -307,7 +314,14 @@ describe("GridDetailView", () => {
       />,
     );
 
-    const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent);
+    const headerRows = within(screen.getByRole("table").querySelector("thead")!).getAllByRole("row");
+    expect(within(headerRows[0]).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
+      "档位配置",
+      "卖出目标计划",
+      "买入委托计划",
+      "预期收益与留存",
+    ]);
+    const headers = within(headerRows[1]).getAllByRole("columnheader").map((cell) => cell.textContent);
     expect(headers).toEqual([
       "序号",
       "种类",

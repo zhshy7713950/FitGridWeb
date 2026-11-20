@@ -58,16 +58,19 @@ afterEach(() => {
   document.body.style.removeProperty("overflow");
 });
 
-it("renders one responsive product table with richer desktop fields", () => {
-  render(<GridWorkspaceView controller={controller()} />);
+it("renders one responsive product table with KPI strip, quick actions, and zero decorative eyebrows", async () => {
+  const user = userEvent.setup();
+  const shortProduct = { ...product, id: "g2", productName: "标普空头", productCode: "513500", maxPrice: "2.1100", isShort: true, perShare: "2500", updatedAt: "2026-09-02T01:00:00Z" };
+  render(<GridWorkspaceView controller={controller({ items: [product, shortProduct] })} />);
 
-  expect(
-    screen.getByText(/^Grid strategies · 已载入 1 项$/),
-  ).toBeInTheDocument();
+  expect(screen.queryByText(/Grid strategies/i)).not.toBeInTheDocument();
+  const kpiStrip = screen.getByRole("region", { name: "策略概览" });
+  expect(kpiStrip).toHaveTextContent("4,000");
+  expect(kpiStrip).toHaveTextContent("1 / 1");
 
   const table = screen.getByRole("table", { name: "网格产品" });
   expect(within(table).getByText("当前账号的网格产品")).toBeInTheDocument();
-  for (const heading of ["产品名称", "产品代码", "方向", "最高价", "每份金额", "更新时间"]) {
+  for (const heading of ["产品名称", "产品代码", "方向", "最高价", "每份金额", "更新时间", "快捷分析"]) {
     expect(within(table).getByRole("columnheader", { name: heading })).toBeInTheDocument();
   }
   for (const value of ["黄金ETF网格", "518880", "做多", "6.9200", "1,500", "09-01 08:30"]) {
@@ -77,8 +80,14 @@ it("renders one responsive product table with richer desktop fields", () => {
     "datetime",
     "2026-09-01T00:30:00Z",
   );
+  expect(within(table).getAllByRole("link", { name: "估值" })[0]).toHaveAttribute("href", "/grids/g1/valuation");
+  expect(within(table).getAllByRole("link", { name: "设提醒" })[0]).toHaveAttribute("href", "/price-alerts/new?code=518880");
   expect(screen.queryByRole("list", { name: "网格产品卡片" })).not.toBeInTheDocument();
   expect(within(table).queryByText("android-v2.1.0")).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "做空 (1)" }));
+  expect(within(table).queryByText("黄金ETF网格")).not.toBeInTheDocument();
+  expect(within(table).getByText("标普空头")).toBeInTheDocument();
 });
 
 it("links each product name to its stable detail route and offers all account actions from the heading", async () => {

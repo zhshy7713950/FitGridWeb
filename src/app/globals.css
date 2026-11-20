@@ -1,54 +1,170 @@
-/* Default to the selected Sky Blue skin, independently of system appearance. */
+/* Default to the Morning Mist (light) skin, independently of system appearance. */
 :root {
-  --canvas: #f3f6fb;
+  --canvas: #eef3f9;
+  --bg-canvas-layer:
+    radial-gradient(ellipse 85% 55% at 18% -10%, rgba(37, 99, 235, 0.1), transparent 62%),
+    radial-gradient(ellipse 70% 50% at 88% 4%, rgba(14, 165, 233, 0.08), transparent 58%),
+    linear-gradient(180deg, #f5f8fd 0%, #eaeff7 100%);
   --surface: #ffffff;
-  --surface-raised: #f8faff;
+  --surface-raised: #f6f8fc;
   --sidebar: #ffffff;
-  --line: #e6ebf3;
-  --action: #3865cd;
-  --action-text: #3865cd;
-  --action-tint: #edf3ff;
+  --bg-sidebar: rgba(255, 255, 255, 0.86);
+  --bg-topbar: rgba(255, 255, 255, 0.84);
+  --bg-hover: #eff4fb;
+  --bg-active-nav: #e9f0ff;
+  --line: #d4deeb;
+  --border: rgba(203, 213, 225, 0.72);
+  --border-strong: #b9c7d9;
+  --action: #1d4ed8;
+  --action-hover: #1e40af;
+  --action-text: #1d4ed8;
+  --action-tint: #eaf1ff;
   --on-action: #ffffff;
-  --positive: #247b65;
+  --positive: #047857;
   --on-positive: #ffffff;
-  --negative: #bc3146;
+  --emerald: #047857;
+  --emerald-bg: #ecfdf5;
+  --emerald-border: #a7f3d0;
+  --negative: #c81e1e;
   --on-negative: #ffffff;
-  --warning: #966500;
-  --grid-medium: #0e6288;
-  --grid-large: #805300;
-  --text: #25344a;
-  --text-muted: #61738b;
-  --overlay: rgb(28 43 64 / 34%);
-  --shadow-color: rgb(37 52 74 / 12%);
+  --rose: #c81e1e;
+  --rose-bg: #fef2f2;
+  --rose-border: #fecaca;
+  --warning: #b45309;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --sky: #0369a1;
+  --sky-bg: #f0f9ff;
+  --grid-medium: #0a4f6e;
+  --grid-large: #734700;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #52637a;
+  --overlay: rgba(15, 23, 42, 0.34);
+  --shadow-color: rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 3px 14px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 18px 42px -10px rgba(15, 23, 42, 0.16), 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+  --grid-line: #edf2f8;
+  --chart-area-top: rgba(29, 78, 216, 0.14);
+  --chart-area-bottom: rgba(29, 78, 216, 0);
   --panel-radius: 10px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="warm"] {
+  --canvas: #f4efe6;
+  --bg-canvas-layer:
+    radial-gradient(ellipse 80% 50% at 15% -8%, rgba(180, 122, 62, 0.1), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 88% 6%, rgba(30, 64, 175, 0.05), transparent 58%),
+    linear-gradient(180deg, #faf8f3 0%, #efe9de 100%);
+  --surface: #fffefb;
+  --surface-raised: #f7f3eb;
+  --sidebar: #fffdf9;
+  --bg-sidebar: rgba(255, 253, 249, 0.88);
+  --bg-topbar: rgba(255, 253, 249, 0.85);
+  --bg-hover: #f1ebe0;
+  --bg-active-nav: #efe6d8;
+  --line: #ddd3c3;
+  --border: rgba(214, 204, 188, 0.78);
+  --border-strong: #c8bba4;
+  --action: #1e3a8a;
+  --action-hover: #172554;
+  --action-text: #1e3a8a;
+  --action-tint: #eceff8;
+  --on-action: #ffffff;
+  --positive: #047857;
+  --on-positive: #ffffff;
+  --emerald: #047857;
+  --emerald-bg: #ecfdf5;
+  --emerald-border: #a7f3d0;
+  --negative: #b91c1c;
+  --on-negative: #ffffff;
+  --rose: #b91c1c;
+  --rose-bg: #fef2f2;
+  --rose-border: #fecaca;
+  --warning: #b45309;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --sky: #0369a1;
+  --sky-bg: #f0f9ff;
+  --grid-medium: #0a4f6e;
+  --grid-large: #734700;
+  --text: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #66605b;
+  --overlay: rgba(28, 25, 23, 0.36);
+  --shadow-color: rgba(41, 37, 36, 0.16);
+  --shadow-sm: 0 3px 14px -4px rgba(41, 37, 36, 0.06), 0 1px 3px rgba(41, 37, 36, 0.03);
+  --shadow-md: 0 18px 42px -10px rgba(41, 37, 36, 0.18), 0 6px 16px -6px rgba(41, 37, 36, 0.09);
+  --grid-line: #eee8dc;
+  --chart-area-top: rgba(30, 58, 138, 0.12);
+  --chart-area-bottom: rgba(30, 58, 138, 0);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --canvas: #0b0f14;
-  --surface: #131722;
-  --surface-raised: #1e222d;
-  --sidebar: #0d141d;
-  --line: #2a2e39;
-  --action: #2962ff;
-  --action-text: #9db5ff;
-  --action-tint: #192b53;
+  --canvas: #070b13;
+  --bg-canvas-layer:
+    radial-gradient(ellipse 80% 50% at 22% -8%, rgba(59, 130, 246, 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 88% 8%, rgba(16, 185, 129, 0.07), transparent 58%),
+    linear-gradient(180deg, #0b1120 0%, #060a13 100%);
+  --surface: #111827;
+  --surface-raised: #162033;
+  --sidebar: #0c111d;
+  --bg-sidebar: rgba(12, 17, 29, 0.88);
+  --bg-topbar: rgba(13, 19, 32, 0.86);
+  --bg-hover: #1c2840;
+  --bg-active-nav: rgba(59, 130, 246, 0.15);
+  --line: #1e293b;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --action: #3b82f6;
+  --action-hover: #2563eb;
+  --action-text: #60a5fa;
+  --action-tint: #172844;
   --on-action: #ffffff;
-  --positive: #22ab94;
+  --positive: #10b981;
   --on-positive: #080d12;
-  --negative: #f23645;
+  --emerald: #10b981;
+  --emerald-bg: rgba(16, 185, 129, 0.12);
+  --emerald-border: rgba(16, 185, 129, 0.28);
+  --negative: #fb7185;
   --on-negative: #080d12;
-  --warning: #e9b85e;
+  --rose: #fb7185;
+  --rose-bg: rgba(244, 63, 94, 0.12);
+  --rose-border: rgba(244, 63, 94, 0.28);
+  --warning: #f59e0b;
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.12);
+  --amber-border: rgba(245, 158, 11, 0.28);
+  --sky: #38bdf8;
+  --sky-bg: rgba(56, 189, 248, 0.12);
   --grid-medium: #38bdf8;
-  --grid-large: #f2c94c;
-  --text: #e6eaf2;
-  --text-muted: #97a1b1;
-  --overlay: rgb(8 13 18 / 78%);
-  --shadow-color: rgb(0 0 0 / 42%);
+  --grid-large: #f59e0b;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --overlay: rgba(2, 6, 14, 0.65);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 16px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-md: 0 22px 48px -8px rgba(0, 0, 0, 0.72);
+  --grid-line: #1e293b;
+  --chart-area-top: rgba(59, 130, 246, 0.2);
+  --chart-area-bottom: rgba(59, 130, 246, 0);
   color-scheme: dark;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -60,13 +176,20 @@ body {
 body {
   margin: 0;
   color: var(--text);
-  background: var(--canvas);
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background-color: var(--canvas);
+  background-image: var(--bg-canvas-layer);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
+  color: inherit;
 }
 
 :focus-visible {

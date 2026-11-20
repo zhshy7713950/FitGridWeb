@@ -1,0 +1,227 @@
+{
+  "asof": "2026-10-27",
+  "not_a_backtest": true,
+  "historical_publication_times_verified": false,
+  "csi_daily": [
+    {
+      "index": "000300",
+      "raw_rows": 2427,
+      "known_holiday_rows": [],
+      "rows_after_known_holiday_filter": 2427,
+      "full_calendar_audit": false,
+      "from": "20161028",
+      "to": "20261027",
+      "latest_pe": 12.69,
+      "five_year_reference_count": 1211,
+      "five_year_daily_percentile": 55.078448,
+      "factsheet_date": "2026-09-30",
+      "factsheet_pe": 13.15,
+      "factsheet_pb": 1.36,
+      "factsheet_dividend_yield_percent": 2.49,
+      "factsheet_pe_matches_history": true
+    },
+    {
+      "index": "000905",
+      "raw_rows": 2428,
+      "known_holiday_rows": [
+        {
+          "tradeDate": "20180618",
+          "indexCode": "000905",
+          "indexNameCnAll": "中证小盘500指数",
+          "indexNameCn": "中证500",
+          "indexNameEnAll": "CSI Smallcap 500 Index",
+          "indexNameEn": "CSI 500",
+          "open": null,
+          "high": null,
+          "low": null,
+          "close": 5483.95,
+          "change": 0.0,
+          "changePct": 0.0,
+          "tradingVol": 0.0,
+          "tradingValue": 0.0,
+          "consNumber": 500.0,
+          "peg": 21.89
+        }
+      ],
+      "rows_after_known_holiday_filter": 2427,
+      "full_calendar_audit": false,
+      "from": "20161028",
+      "to": "20261027",
+      "latest_pe": 22.29,
+      "five_year_reference_count": 1211,
+      "five_year_daily_percentile": 69.694467,
+      "factsheet_date": "2026-09-30",
+      "factsheet_pe": 25.09,
+      "factsheet_pb": 2.17,
+      "factsheet_dividend_yield_percent": 1.26,
+      "factsheet_pe_matches_history": true
+    },
+    {
+      "index": "000015",
+      "raw_rows": 2428,
+      "known_holiday_rows": [
+        {
+          "tradeDate": "20180618",
+          "indexCode": "000015",
+          "indexNameCnAll": "上证红利指数",
+          "indexNameCn": "红利指数",
+          "indexNameEnAll": "SSE Dividend Index",
+          "indexNameEn": "SSE Dividend",
+          "open": null,
+          "high": null,
+          "low": null,
+          "close": 2824.66,
+          "change": 0.0,
+          "changePct": 0.0,
+          "tradingVol": 0.0,
+          "tradingValue": 0.0,
+          "consNumber": 50.0,
+          "peg": 8.32
+        }
+      ],
+      "rows_after_known_holiday_filter": 2427,
+      "full_calendar_audit": false,
+      "from": "20161028",
+      "to": "20261027",
+      "latest_pe": 9.39,
+      "five_year_reference_count": 1211,
+      "five_year_daily_percentile": 99.876135,
+      "factsheet_date": "2026-09-30",
+      "factsheet_pe": 8.9,
+      "factsheet_pb": 0.76,
+      "factsheet_dividend_yield_percent": 4.0,
+      "factsheet_pe_matches_history": true
+    }
+  ],
+  "same_date_same_frequency_comparison": [
+    {
+      "index": "000300",
+      "date": "2026-10-23",
+      "pairs": 255,
+      "identical_closing_index_points": true,
+      "legu_pe": 12.15,
+      "csi_pe": 12.74,
+      "legu_percentile": 63.385827,
+      "csi_percentile_same_dates": 56.299213
+    },
+    {
+      "index": "000905",
+      "date": "2026-10-23",
+      "pairs": 255,
+      "identical_closing_index_points": true,
+      "legu_pe": 23.9,
+      "csi_pe": 23.21,
+      "legu_percentile": 76.377953,
+      "csi_percentile_same_dates": 75.393701
+    },
+    {
+      "index": "000015",
+      "date": "2026-10-23",
+      "pairs": 255,
+      "identical_closing_index_points": true,
+      "legu_pe": 9.18,
+      "csi_pe": 9.15,
+      "legu_percentile": 99.606299,
+      "csi_percentile_same_dates": 99.606299
+    }
+  ],
+  "legu_monthly_weekly_consistency": [
+    {
+      "index": "000300",
+      "metric": "pe",
+      "overlaps": 35,
+      "mismatches": []
+    },
+    {
+      "index": "000300",
+      "metric": "pb",
+      "overlaps": 35,
+      "mismatches": []
+    },
+    {
+      "index": "000905",
+      "metric": "pe",
+      "overlaps": 35,
+      "mismatches": []
+    },
+    {
+      "index": "000905",
+      "metric": "pb",
+      "overlaps": 35,
+      "mismatches": []
+    },
+    {
+      "index": "000015",
+      "metric": "pe",
+      "overlaps": 35,
+      "mismatches": []
+    },
+    {
+      "index": "000015",
+      "metric": "pb",
+      "overlaps": 35,
+      "mismatches": []
+    }
+  ],
+  "hsi_quality": {
+    "raw_rows": 645,
+    "distinct_months": 641,
+    "first_pe_date": "1973-05-31",
+    "last_date": "2026-09-30",
+    "months_with_two_date_labels": {
+      "2025-11": [
+        {
+          "date": "2025-11-28",
+          "pe": 13.15,
+          "dvRatio": 0.0
+        },
+        {
+          "date": "2025-11-30",
+          "pe": 13.15,
+          "dvRatio": 3.1
+        }
+      ],
+      "2026-01": [
+        {
+          "date": "2026-01-30",
+          "pe": 14.1,
+          "dvRatio": 0.0
+        },
+        {
+          "date": "2026-01-31",
+          "pe": 14.1,
+          "dvRatio": 2.88
+        }
+      ],
+      "2026-02": [
+        {
+          "date": "2026-02-27",
+          "pe": 13.65,
+          "dvRatio": 0.0
+        },
+        {
+          "date": "2026-02-28",
+          "pe": 13.65,
+          "dvRatio": 2.94
+        }
+      ],
+      "2026-05": [
+        {
+          "date": "2026-05-29",
+          "pe": 13.68,
+          "dvRatio": 0.0
+        },
+        {
+          "date": "2026-05-31",
+          "pe": 13.68,
+          "dvRatio": 3.07
+        }
+      ]
+    },
+    "first_positive_yield_date": "1997-12-31",
+    "positive_yield_months": 346,
+    "unconfirmed_zero_yield_months": 295,
+    "pb_present": false,
+    "zero_yield_semantics_verified": false
+  }
+}

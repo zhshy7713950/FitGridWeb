@@ -13,34 +13,38 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 18px;
+  gap: 24px;
+  margin-bottom: 16px;
 }
 
 .heading h1 {
-  margin: 5px 0 0;
-  font-family: "Arial Narrow", "Aptos Narrow", "PingFang SC", sans-serif;
-  font-size: clamp(26px, 3vw, 34px);
-  font-stretch: condensed;
-  letter-spacing: -0.045em;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text);
 }
 
 .heading p {
   max-width: 390px;
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   color: var(--text-muted);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   text-align: right;
 }
 
-.eyebrow,
 .completeEyebrow {
-  color: var(--text);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--emerald-border);
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .stateRail {
@@ -48,21 +52,22 @@
   grid-template-columns: repeat(3, 1fr);
   margin: 0 0 12px;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   list-style: none;
+  overflow: hidden;
 }
 
 .stateRail li {
-  min-height: 34px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   padding: 0 12px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .stateRail li:last-child {
@@ -71,56 +76,57 @@
 
 .stateRail li[aria-current="step"] {
   box-shadow: inset 3px 0 0 var(--action);
-  color: var(--text);
-  background: color-mix(in srgb, var(--action) 8%, var(--surface));
+  color: var(--action-text);
+  background: var(--action-tint);
 }
 
 .selectPanel,
 .previewPanel,
 .completePanel {
-  border: 1px solid var(--line);
-  border-radius: var(--panel-radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
 .panelHeader {
-  min-height: 66px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 11px 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
   background: var(--surface-raised);
 }
 
 .panelHeader span {
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .panelHeader h2 {
-  margin: 4px 0 0;
-  font-size: 16px;
-  letter-spacing: -0.015em;
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .panelHeader > code {
   min-width: 0;
   max-width: 48%;
   overflow: hidden;
-  color: var(--text);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fileControl {
-  padding: 24px 18px 18px;
+  padding: 20px 18px 16px;
 }
 
 .fileControl label {
@@ -128,17 +134,17 @@
   margin-bottom: 8px;
   color: var(--text);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .fileControl input {
   width: 100%;
-  min-height: 48px;
-  padding: 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  background: var(--canvas);
+  background: var(--surface-raised);
   cursor: pointer;
 }
 
@@ -146,12 +152,13 @@
   min-height: 32px;
   margin-right: 12px;
   padding: 0 12px;
-  border: 1px solid var(--action);
-  border-radius: 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
   background: var(--action);
   color: var(--on-action);
   cursor: pointer;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .fileControl input:disabled,
@@ -163,26 +170,29 @@
 .fileControl p,
 .trustNote p,
 .completePanel > p {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .trustNote {
-  margin: 0 18px 20px;
+  margin: 0 18px 18px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--positive);
-  background: color-mix(in srgb, var(--positive) 5%, var(--canvas));
+  border: 1px solid var(--emerald-border);
+  border-left: 3px solid var(--emerald);
+  border-radius: var(--radius-sm);
+  background: var(--emerald-bg);
 }
 
 .trustNote strong {
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--emerald);
 }
 
 .trustNote p {
   margin-top: 4px;
+  color: var(--text-secondary);
 }
 
 .countStrip {
@@ -190,7 +200,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
   list-style: none;
 }
 
@@ -201,7 +211,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--border);
 }
 
 .countStrip li:last-child {
@@ -210,24 +220,24 @@
 
 .countStrip span {
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .countStrip code,
 .recordGroup summary code {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .positive {
-  color: var(--positive);
+  color: var(--emerald);
 }
 
 .negative {
-  color: var(--negative);
+  color: var(--rose);
 }
 
 .neutral {
@@ -235,19 +245,19 @@
 }
 
 .warning {
-  color: color-mix(in srgb, var(--negative) 52%, var(--text));
+  color: var(--amber);
 }
 
 .recordGroups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 
 .recordGroup {
   min-width: 0;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .recordGroup:nth-child(even) {
@@ -266,13 +276,14 @@
   gap: 12px;
   padding: 0 14px;
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   list-style-position: inside;
+  transition: background var(--transition);
 }
 
 .recordGroup summary:hover {
-  background: color-mix(in srgb, var(--action) 5%, var(--surface));
+  background: var(--bg-hover);
 }
 
 .recordGroup ol,
@@ -281,14 +292,14 @@
   margin: 0;
   padding: 0;
   overflow: auto;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   list-style: none;
 }
 
 .recordItem,
 .globalWarnings li {
   padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-bottom: 1px solid var(--border);
 }
 
 .recordItem:last-child,
@@ -302,39 +313,39 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .recordIdentity code,
 .fieldErrors code {
   color: var(--text);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .recordMessages {
   margin: 8px 0 0;
   padding-left: 17px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
 .fieldErrors {
-  color: var(--negative);
+  color: var(--rose);
 }
 
 .globalWarnings {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
 .emptyGroup {
   margin: 0;
   padding: 10px 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .policy {
@@ -344,49 +355,50 @@
   margin: 0;
   padding: 16px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 
 .policy legend {
   width: 100%;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: var(--text);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .policy label {
   min-width: 0;
-  min-height: 58px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--canvas);
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
   cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
 }
 
 .policy label:has(input:checked) {
-  border-color: var(--action-text);
-  background: color-mix(in srgb, var(--action) 8%, var(--canvas));
+  border-color: var(--action);
+  background: var(--action-tint);
 }
 
 .policy .overwriteOption:has(input:checked) {
-  border-color: var(--negative);
-  background: color-mix(in srgb, var(--negative) 7%, var(--canvas));
+  border-color: var(--rose);
+  background: var(--rose-bg);
 }
 
 .policy input {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
-  accent-color: var(--action-text);
+  accent-color: var(--action);
 }
 
 .policy .overwriteOption input {
-  accent-color: var(--negative);
+  accent-color: var(--rose);
 }
 
 .policy span,
@@ -395,13 +407,14 @@
 }
 
 .policy strong {
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--text);
 }
 
 .policy small {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .actions {
@@ -416,25 +429,39 @@
 .errorBanner button,
 .dialog footer button,
 .dialogBody a {
-  min-height: 44px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 15px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
   background: var(--surface);
   cursor: pointer;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.actions button:hover:not(:disabled),
+.actions a:hover,
+.dialog footer button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .actions .primaryAction,
 .dialogBody a {
-  border-color: var(--action-text);
+  border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
+}
+
+.actions .primaryAction:hover:not(:disabled),
+.dialogBody a:hover {
+  background: var(--action-hover);
 }
 
 .actions .riskAction,
@@ -452,57 +479,58 @@
 }
 
 .errorBanner {
-  min-height: 48px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
-  padding: 8px 10px 8px 13px;
-  border: 1px solid color-mix(in srgb, var(--negative) 52%, var(--line));
-  border-radius: 4px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--negative) 8%, var(--surface));
-  font-size: 11px;
+  padding: 8px 12px;
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-sm);
+  color: var(--rose);
+  background: var(--rose-bg);
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .errorBanner button {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: 34px;
 }
 
 .busyOverlay {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 40;
   display: grid;
   place-items: center;
   pointer-events: auto;
   background: var(--overlay);
+  backdrop-filter: blur(2px);
 }
 
 .busyIndicator {
   min-width: 168px;
-  min-height: 52px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 0 18px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  background: var(--surface-raised);
-  box-shadow: 0 14px 36px var(--shadow-color);
-  font-size: 12px;
-  font-weight: 700;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .spinner {
-  width: 17px;
-  height: 17px;
-  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--line));
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--border));
   border-top-color: var(--action-text);
   border-radius: 50%;
   animation: import-spin 0.7s linear infinite;
@@ -515,7 +543,7 @@
 .dialogLayer {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 50;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -528,50 +556,51 @@
   height: 100%;
   padding: 0;
   border: 0;
-  background: color-mix(in srgb, var(--canvas) 76%, transparent);
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
   cursor: default;
 }
 
 .dialog {
   position: relative;
-  width: min(100%, 520px);
+  width: min(100%, 500px);
   max-height: calc(100dvh - 36px);
   overflow: auto;
-  border: 1px solid var(--negative);
-  border-radius: var(--panel-radius);
+  border: 1px solid var(--rose-border);
+  border-radius: var(--radius-lg);
   color: var(--text);
   background: var(--surface);
-  box-shadow: 0 20px 52px var(--shadow-color);
+  box-shadow: var(--shadow-md);
 }
 
 .dialog > header {
   padding: 16px 18px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--negative) 8%, var(--surface-raised));
+  border-bottom: 1px solid var(--border);
+  background: var(--rose-bg);
 }
 
 .dialog header span {
-  color: var(--negative);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  color: var(--rose);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .dialog h2 {
-  margin: 5px 0 0;
-  font-size: 20px;
-  letter-spacing: -0.025em;
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .dialogBody {
-  padding: 17px 18px;
+  padding: 16px 18px;
 }
 
 .dialogBody p {
   margin: 0 0 10px;
   color: var(--text-muted);
   font-size: 12px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .dialogBody p:first-child {
@@ -587,23 +616,24 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 13px 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
 }
 
 .completePanel {
-  padding: 26px 18px 0;
+  padding: 22px 18px 0;
 }
 
 .completePanel h2 {
-  margin: 6px 0 0;
-  font-family: "Arial Narrow", "Aptos Narrow", "PingFang SC", sans-serif;
-  font-size: 26px;
-  letter-spacing: -0.04em;
+  margin: 8px 0 0;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .completePanel > .countStrip {
-  margin: 22px -18px 0;
-  border-top: 1px solid var(--line);
+  margin: 18px -18px 0;
+  border-top: 1px solid var(--border);
 }
 
 .completePanel > .actions {
@@ -613,22 +643,22 @@
 @media (max-width: 767px) {
   .heading {
     display: block;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .heading h1 {
-    font-size: 27px;
+    font-size: 22px;
   }
 
   .heading p {
-    margin-top: 9px;
+    margin-top: 6px;
     text-align: left;
   }
 
   .panelHeader {
     align-items: start;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   .panelHeader > code {
@@ -644,7 +674,7 @@
   }
 
   .countStrip li:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
   }
 
   .recordGroups,
@@ -656,7 +686,7 @@
   .recordGroup:nth-child(even),
   .recordGroup:nth-last-child(-n + 2) {
     border-right: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
   }
 
   .recordGroup:last-child {
@@ -677,14 +707,18 @@
   .dialogBody a {
     min-width: 0;
     width: 100%;
+    min-height: 44px;
   }
 
   .dialogLayer {
-    padding: 10px;
+    align-items: end;
+    padding: 0;
   }
 
   .dialog {
-    max-height: calc(100dvh - 20px);
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 18px 18px 0 0;
   }
 
   .dialogBody a {

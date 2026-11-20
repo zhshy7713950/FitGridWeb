@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { lockDocumentForModal } from "@/lib/modal-isolation";
 
-import { formatDecimal } from "./decimal-display";
+import { formatDecimal, formatRatioAsPercent } from "./decimal-display";
 import type { GridItem } from "./types";
 import styles from "./grid-detail.module.css";
 
@@ -47,9 +47,11 @@ export function GridRowInspector({
       }
       if (event.key !== "Tab") return;
 
-      const focusable = Array.from(dialog.current?.querySelectorAll<HTMLElement>(
-        "button:not(:disabled):not([aria-hidden='true']), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])",
-      ) ?? []);
+      const focusable = Array.from(
+        dialog.current?.querySelectorAll<HTMLElement>(
+          "button:not(:disabled):not([aria-hidden='true']), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])",
+        ) ?? [],
+      );
       const first = focusable[0];
       const last = focusable.at(-1);
       if (!first || !last) return;
@@ -101,21 +103,34 @@ export function GridRowInspector({
         aria-modal="true"
         aria-labelledby="grid-row-inspector-title"
       >
+        <div className={styles.inspectorHandle} aria-hidden="true" />
         <header className={styles.inspectorHeader}>
-          <div>
-            <span className={styles.eyebrow}>Calculation item</span>
+          <div className={styles.inspectorTitleWrap}>
             <h2 id="grid-row-inspector-title">网格行明细</h2>
+            <span className={`${styles.gridType} ${styles[`gridType${item.gridType}`]}`}>
+              {gridTypeLabel[item.gridType]}
+            </span>
           </div>
           <button ref={closeButton} type="button" onClick={onClose}>
             关闭
           </button>
         </header>
 
-        <div className={styles.inspectorIndex}>
-          <span className={`${styles.gridType} ${styles[`gridType${item.gridType}`]}`}>
-            {gridTypeLabel[item.gridType]}
-          </span>
-          <strong>{selectedIndex + 1} / {items.length}</strong>
+        <div className={styles.inspectorKpis}>
+          <div className={styles.inspectorKpi}>
+            <span>档位 / 序号</span>
+            <strong>
+              {formatDecimal(item.gear)}% · {selectedIndex + 1} / {items.length}
+            </strong>
+          </div>
+          <div className={styles.inspectorKpi}>
+            <span>盈利金额</span>
+            <strong className={styles.inspectorProfit}>{formatDecimal(item.profitAmount)}</strong>
+          </div>
+          <div className={styles.inspectorKpi}>
+            <span>盈利比例</span>
+            <strong>{formatRatioAsPercent(item.profitRate)}%</strong>
+          </div>
         </div>
 
         <dl className={styles.inspectorValues}>
@@ -126,6 +141,14 @@ export function GridRowInspector({
             </div>
           ))}
         </dl>
+
+        <div className={styles.inspectorMetaStrip}>
+          <span>买入金额 {formatDecimal(item.buyAmount)}</span>
+          <span>卖出金额 {formatDecimal(item.sellAmount)}</span>
+          <span>
+            留存 {formatDecimal(item.keepProfit)} / {formatDecimal(item.keepCount)} 股
+          </span>
+        </div>
 
         <footer className={styles.inspectorControls}>
           <button

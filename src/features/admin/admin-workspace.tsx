@@ -266,7 +266,7 @@ export function AdminWorkspaceView({
     <section className={styles.workspace} aria-labelledby="admin-title">
       <header className={styles.heading}>
         <div>
-          <p>Access ledger · 已载入 {controller.items.length} 个账号</p>
+          <p>已载入 {controller.items.length} 个账号</p>
           <h1 id="admin-title">账号管理</h1>
         </div>
         {controller.initialError?.status === 403 || controller.pageError?.status === 403 ? (
@@ -278,7 +278,6 @@ export function AdminWorkspaceView({
 
       <section className={styles.invitationStrip} aria-labelledby="invitation-title">
         <div className={styles.invitationIntro}>
-          <span>Private access</span>
           <h2 id="invitation-title">创建一次性邀请</h2>
           <p>链接只在当前页面显示。新邀请会替换上一条链接。</p>
         </div>
@@ -325,7 +324,6 @@ export function AdminWorkspaceView({
       {invitation ? (
         <section className={styles.invitationResult} aria-labelledby="new-invitation-title">
           <div>
-            <span>Ready once</span>
             <h2 id="new-invitation-title">新邀请已创建</h2>
           </div>
           <div className={styles.copyArea}>
@@ -350,7 +348,6 @@ export function AdminWorkspaceView({
       <section className={styles.ledger} aria-labelledby="ledger-title">
         <header className={styles.ledgerHeading}>
           <div>
-            <span>Identity / role / status</span>
             <h2 id="ledger-title">身份与状态账本</h2>
           </div>
           <span aria-live="polite">{controller.items.length} 项</span>
@@ -592,7 +589,6 @@ function StatusConfirmationDialog({
         tabIndex={-1}
       >
         <form onSubmit={onConfirm}>
-          <span>Account status</span>
           <h2 id={titleId}>确认{action}账号</h2>
           <p id={descriptionId}>
             {confirmation.status === "disabled"

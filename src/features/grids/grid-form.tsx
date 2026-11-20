@@ -161,7 +161,6 @@ export function GridForm({
     <form className={styles.form} noValidate onSubmit={submit}>
       <div className={styles.heading}>
         <div>
-          <span className={styles.eyebrow}>Grid instrument · 参数面板</span>
           <h1>{submitLabel === "创建产品" ? "新增网格产品" : "编辑网格产品"}</h1>
         </div>
         <p>输入策略参数，计算将在保存后由服务器完成。</p>

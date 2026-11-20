@@ -1,0 +1,174 @@
+{
+  "researchDate": "2026-10-29",
+  "productCount": 24,
+  "products": [
+    {
+      "productCode": "512980",
+      "inputName": "传媒etf",
+      "researchBenchmark": "中证传媒 399971",
+      "sourceRecommendation": "理杏仁大陆 API；中证单张核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159920",
+      "inputName": "恒生指数",
+      "researchBenchmark": "恒生指数 HSI",
+      "sourceRecommendation": "理杏仁香港 API；恒生官方核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159938",
+      "inputName": "医药etf",
+      "researchBenchmark": "中证全指医药卫生 000991",
+      "sourceRecommendation": "理杏仁大陆 API；中证单张核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "512880",
+      "inputName": "证券etf",
+      "researchBenchmark": "中证全指证券公司 399975",
+      "sourceRecommendation": "同上",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "513180",
+      "inputName": "恒生科技",
+      "researchBenchmark": "恒生科技 HSTECH",
+      "sourceRecommendation": "优先单独验收覆盖；不能从 HSI 接口示例推断 HSTECH 可用",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159928",
+      "inputName": "消费ETF",
+      "researchBenchmark": "中证全指主要消费 000990",
+      "sourceRecommendation": "理杏仁大陆 API；中证单张核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "510880",
+      "inputName": "上证红利ETF",
+      "researchBenchmark": "上证红利 000015",
+      "sourceRecommendation": "同上；不可替换成中证红利 000922",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "515400",
+      "inputName": "大数据",
+      "researchBenchmark": "中证大数据产业 930902",
+      "sourceRecommendation": "理杏仁大陆 API；中证单张核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "512890",
+      "inputName": "红利低波",
+      "researchBenchmark": "中证红利低波动 H30269",
+      "sourceRecommendation": "同上；不可替换成红利低波100",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "515120",
+      "inputName": "创新药",
+      "researchBenchmark": "中证创新药产业 931152",
+      "sourceRecommendation": "同上；亏损或盈利很低时，不机械解释 PE 分位",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159399",
+      "inputName": "现金流ETF",
+      "researchBenchmark": "富时中国 A 股自由现金流聚焦指数",
+      "sourceRecommendation": "FTSE Russell / LSEG 正式数据或授权转供；覆盖待核，不用国证/中证现金流替代",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "161130",
+      "inputName": "纳斯达克100",
+      "researchBenchmark": "纳斯达克100 NDX",
+      "sourceRecommendation": "理杏仁美国 API 候选；产品本身是 ETF 联接 QDII-LOF，非直接持股 ETF",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159766",
+      "inputName": "旅游ETF",
+      "researchBenchmark": "中证旅游主题 930633",
+      "sourceRecommendation": "理杏仁大陆 API；中证单张核对",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "513650",
+      "inputName": "标普500南方",
+      "researchBenchmark": "S&P 500",
+      "sourceRecommendation": "理杏仁美国 API 候选；与 VOO 共用指数估值序列",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "508000",
+      "inputName": "张江产业园",
+      "researchBenchmark": "华安张江产业园基础设施 REIT",
+      "sourceRecommendation": "华安基金 / 上交所正式报告、分派及评估资料，单独建模",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "508056",
+      "inputName": "普洛斯",
+      "researchBenchmark": "中金普洛斯仓储物流基础设施 REIT",
+      "sourceRecommendation": "中金基金 / 上交所正式报告、分派及评估资料，单独建模",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159209",
+      "inputName": "红利质量",
+      "researchBenchmark": "中证全指红利质量 932315",
+      "sourceRecommendation": "理杏仁大陆 API 候选；官方单张 PE/PB 有缺失，须实测",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "VOO",
+      "inputName": "标普500指数ETF",
+      "researchBenchmark": "S&P 500",
+      "sourceRecommendation": "与 513650 共用估值序列；交易币种、净值、溢价另存",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "512040",
+      "inputName": "价值100",
+      "researchBenchmark": "中证国信价值 931052",
+      "sourceRecommendation": "理杏仁大陆 API；不是其他名称相似的“价值100”指数",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "512260",
+      "inputName": "中证500低波",
+      "researchBenchmark": "中证500行业中性低波动 930782",
+      "sourceRecommendation": "理杏仁大陆 API；基金管理人为华安，非普通中证500",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159638",
+      "inputName": "航空航天ETF",
+      "researchBenchmark": "中证智选航空航天科技 931521",
+      "sourceRecommendation": "2026-08-28 改名并修改编制方案；旧方法和新方法历史需标记",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "588680",
+      "inputName": "科创100",
+      "researchBenchmark": "上证科创板100 000698，作为参考基准",
+      "sourceRecommendation": "本产品为广发增强策略 ETF，指数估值不等于实际组合估值",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "159338",
+      "inputName": "中证A500",
+      "researchBenchmark": "中证A500 000510",
+      "sourceRecommendation": "理杏仁大陆 API 候选；实际发布史较短",
+      "apiAccountValidated": false
+    },
+    {
+      "productCode": "SCHD",
+      "inputName": "美国股息100",
+      "researchBenchmark": "Dow Jones U.S. Dividend 100",
+      "sourceRecommendation": "S&P DJI 正式数据或授权转供；Schwab 官方基金数据另建序列",
+      "apiAccountValidated": false
+    }
+  ]
+}

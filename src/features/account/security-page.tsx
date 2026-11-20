@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { ClientApiError, type FieldErrors } from "@/lib/api-client";
 import { browserUnauthorizedRedirect } from "@/lib/app-paths";
 import { changePassword as changePasswordRequest } from "./account-api";
+import { SettingsTabs } from "./settings-tabs";
 import styles from "./security.module.css";
 
 type PasswordChange = (
@@ -90,10 +91,11 @@ export function SecurityPage({
     const controller = new AbortController();
     const generation = ++requestGeneration.current;
     activeController.current = controller;
-    const isCurrent = () => mounted.current
-      && requestGeneration.current === generation
-      && activeController.current === controller
-      && !controller.signal.aborted;
+    const isCurrent = () =>
+      mounted.current &&
+      requestGeneration.current === generation &&
+      activeController.current === controller &&
+      !controller.signal.aborted;
 
     try {
       await changePassword(currentPassword, newPassword, controller.signal);
@@ -132,42 +134,51 @@ export function SecurityPage({
     setSucceeded(true);
   }
 
+  const pwdPct = Math.min(100, Math.round((newPassword.length / 20) * 100));
+  const pwdTone =
+    newPassword.length >= 12
+      ? "var(--emerald)"
+      : newPassword.length >= 6
+        ? "var(--amber)"
+        : "var(--rose)";
+
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
-        <div>
-          <p className={styles.eyebrow}>账户 / 安全</p>
-          <h1>修改密码</h1>
-          <p className={styles.lede}>更新登录凭据，并撤销其他设备上的会话。</p>
-        </div>
-        <div className={styles.securityState} aria-label="当前连接状态：安全">
-          <span className={styles.signal} aria-hidden="true" />
-          <span>会话保护已启用</span>
-        </div>
-      </header>
+      <SettingsTabs
+        active="security"
+        title="修改密码"
+        badge={
+          <div className={styles.securityState} aria-label="会话保护状态">
+            <span className={styles.signal} aria-hidden="true" />
+            <span>会话保护已启用</span>
+          </div>
+        }
+      />
 
-      <section className={styles.operation} aria-labelledby="password-operation-title">
-        <div className={styles.context}>
-          <p className={styles.operationLabel}>安全操作</p>
-          <h2 id="password-operation-title">验证当前凭据</h2>
-          <p>新密码长度为 12–128 个字符。更新完成后，当前设备保持登录，其他设备需要重新登录。</p>
-          <dl className={styles.sessionPolicy}>
-            <div>
-              <dt>当前设备</dt>
-              <dd>保持会话</dd>
-            </div>
-            <div>
-              <dt>其他设备</dt>
-              <dd>撤销会话</dd>
-            </div>
-          </dl>
+      <section className={styles.settingsCard} aria-labelledby="password-operation-title">
+        <header className={styles.cardHead}>
+          <h2 id="password-operation-title">登录密码与会话安全</h2>
+          <span className={styles.tag}>12–128 位</span>
+        </header>
+
+        <div className={styles.policyStrip}>
+          <div>
+            <span>当前设备会话</span>
+            <strong>改密后保持登录</strong>
+          </div>
+          <div>
+            <span>其他设备会话</span>
+            <strong className={styles.policyAmber}>改密后全部撤销</strong>
+          </div>
         </div>
 
         {succeeded ? (
           <section className={styles.success} role="status" aria-live="polite">
-            <span aria-hidden="true">✓</span>
+            <span className={styles.successIcon} aria-hidden="true">
+              ✓
+            </span>
             <div>
-              <h2>密码更新完成</h2>
+              <h3>密码更新完成</h3>
               <p>密码已更新，其他设备的会话已撤销</p>
             </div>
           </section>
@@ -186,7 +197,9 @@ export function SecurityPage({
                 maxLength={128}
                 value={currentPassword}
                 aria-invalid={!!fieldErrors.currentPassword}
-                aria-describedby={fieldErrors.currentPassword ? "security-current-password-error" : undefined}
+                aria-describedby={
+                  fieldErrors.currentPassword ? "security-current-password-error" : undefined
+                }
                 onChange={(event) => {
                   setCurrentPassword(event.target.value);
                   clearFieldError("currentPassword");
@@ -199,6 +212,14 @@ export function SecurityPage({
               label="新密码"
               hint="12–128 个字符"
               error={fieldErrors.newPassword?.[0]}
+              meter={
+                <div className={styles.pwdMeter} aria-hidden="true">
+                  <div
+                    className={styles.pwdMeterFill}
+                    style={{ width: `${pwdPct}%`, background: pwdTone }}
+                  />
+                </div>
+              }
             >
               <input
                 id="security-new-password"
@@ -209,7 +230,11 @@ export function SecurityPage({
                 maxLength={128}
                 value={newPassword}
                 aria-invalid={!!fieldErrors.newPassword}
-                aria-describedby={fieldErrors.newPassword ? "security-new-password-error" : "security-new-password-hint"}
+                aria-describedby={
+                  fieldErrors.newPassword
+                    ? "security-new-password-error"
+                    : "security-new-password-hint"
+                }
                 onChange={(event) => {
                   setNewPassword(event.target.value);
                   clearFieldError("newPassword");
@@ -230,7 +255,9 @@ export function SecurityPage({
                 maxLength={128}
                 value={confirmation}
                 aria-invalid={!!fieldErrors.confirmation}
-                aria-describedby={fieldErrors.confirmation ? "security-confirmation-error" : undefined}
+                aria-describedby={
+                  fieldErrors.confirmation ? "security-confirmation-error" : undefined
+                }
                 onChange={(event) => {
                   setConfirmation(event.target.value);
                   clearFieldError("confirmation");
@@ -240,7 +267,8 @@ export function SecurityPage({
 
             {formError ? (
               <p className={styles.publicError} role="alert">
-                {formError}{retryAfter > 0 ? ` ${retryAfter} 秒后可重试。` : ""}
+                {formError}
+                {retryAfter > 0 ? ` ${retryAfter} 秒后可重试。` : ""}
               </p>
             ) : null}
 
@@ -259,22 +287,31 @@ function SecurityField({
   label,
   hint,
   error,
+  meter,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  meter?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className={styles.field}>
-      <label className={styles.fieldLabel} htmlFor={id}>{label}</label>
+      <label className={styles.fieldLabel} htmlFor={id}>
+        {label}
+      </label>
       {children}
+      {meter}
       {error ? (
-        <span className={styles.fieldError} id={`${id}-error`}>{error}</span>
+        <span className={styles.fieldError} id={`${id}-error`}>
+          {error}
+        </span>
       ) : hint ? (
-        <span className={styles.hint} id={`${id}-hint`}>{hint}</span>
+        <span className={styles.hint} id={`${id}-hint`}>
+          {hint}
+        </span>
       ) : null}
     </div>
   );
