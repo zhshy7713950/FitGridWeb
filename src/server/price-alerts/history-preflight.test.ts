@@ -78,4 +78,28 @@ describe("save-time daily history validation", () => {
     await weekend.service.create("owner", { instrumentId: product.id, condition, enabled: false });
     expect(weekend.repository.saveSource).not.toHaveBeenCalled();
   });
+
+  it("uses verified US eastmoney backup during MA preflight when stored instrument eastmoney is null", async () => {
+    const schd = { id: "schd", code: "SCHD.US", name: "SCHD", market: "us", currency: "USD", kind: "etf", tencent: null, yahoo: "SCHD", eastmoney: null };
+    const backfill = vi.fn().mockResolvedValue(1);
+    const repository = {
+      clock: () => Date.parse("2026-11-20T15:00:00Z"),
+      prisma: { marketInstrument: { findUnique: vi.fn().mockResolvedValue(schd) } },
+      detail: vi.fn(), basis: vi.fn().mockResolvedValue(null), saveSource: vi.fn(),
+      backfillVerifiedEastmoney: backfill,
+      create: vi.fn(async (_owner: string, input: Record<string, unknown>) => ({ id: "rule", ownerId: "owner", instrument: schd, ...input })),
+      update: vi.fn(),
+    };
+    const service = new PriceAlertService(repository as unknown as AlertRepository, { encryptionKey: "ab".repeat(32), baseUrl: "https://test.invalid", beforeRequest: async () => {} });
+    const dates = Array.from({ length: 500 }, (_, n) => new Date(Date.parse("2026-11-19T12:00:00Z") - n * 86400000))
+      .filter((d) => ![0, 6].includes(d.getUTCDay())).slice(0, 260).reverse().map((d) => d.toISOString().slice(0, 10));
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("yahoo")) throw new Error("yahoo down");
+      expect(url).toContain("secid=107.SCHD");
+      return Response.json({ rc: 0, data: { market: 107, code: "SCHD", klines: dates.map((date) => `${date},31.4,31.4,31.5,31.3`) } });
+    });
+    await service.create("owner", { instrumentId: schd.id, condition: { kind: "ma_touch", direction: "down", days: 250 }, enabled: false });
+    expect(backfill).toHaveBeenCalledOnce();
+    expect(repository.create).toHaveBeenCalledOnce();
+  });
 });

@@ -1,14 +1,23 @@
 import type { PriceAlert, Prisma } from "@/generated/prisma/client";
 import { decryptKey, sendBark, type BarkResult } from "./bark";
-import { calendarWarning, dateInZone, dueWindows, segments, ZONES } from "./calendar";
+import { calendarWarning, CLOSING_INITIAL_DEADLINE_MS, closingGraceMs, dateInZone, dueWindows, segments, US_CLOSING_RETRY_INTERVAL_MS, ZONES } from "./calendar";
 import { ruleSchema } from "./engine";
-import { assertDailyBasis, fetchJson, fetchSource, historySum, parseDaily, selectSources, sourceUrl } from "./market-data";
+import { assertDailyBasis, fetchJson, fetchSource, historySum, parseDaily, selectSources, sourceUrl, verifiedUsEastmoney } from "./market-data";
 import { AlertRepository, asInstrument, cancelOutbox, jsonValue } from "./repository";
 import type { AlertConfiguration } from "./service";
 import type { Market, Provider, ScanWindow, SourceResult } from "./types";
 
 export function canFetchWindow(window: ScanWindow, now: number) {
-  return now >= window.segmentStart && now < window.deadline && (now < window.segmentEnd || window.kind === "closing" && now < window.segmentEnd + 60000);
+  return now >= window.segmentStart && now < window.deadline && (now < window.segmentEnd || window.kind === "closing" && now < window.segmentEnd + closingGraceMs(window.market));
+}
+export function nextClosingRetryAt(window: ScanWindow, attemptStartedAt: number): number | null {
+  if (window.market !== "us" || window.kind !== "closing") return null;
+  const slot = Math.floor(attemptStartedAt / 15_000) * 15_000;
+  const initialEnd = window.segmentEnd + CLOSING_INITIAL_DEADLINE_MS;
+  const next = slot + 15_000 < initialEnd
+    ? slot + 15_000
+    : slot + US_CLOSING_RETRY_INTERVAL_MS;
+  return Math.min(next, window.deadline);
 }
 export function backfillWindows(window: ScanWindow, wanted: number) {
   const requested = window.segmentStart + Math.floor((Math.max(window.segmentStart, wanted) - window.segmentStart) / 600000) * 600000;
@@ -84,6 +93,16 @@ export class AlertScheduler {
       const warning = calendarWarning(market, new Date(started)); if (warning) warnings.push(`${market}: ${warning}`);
       const selected = [...instruments.values()].filter((rows) => rows[0].instrument.market === market);
       if (!selected.length) continue;
+      if (market === "us" && typeof this.repository.backfillVerifiedEastmoney === "function") {
+        const needsBackfill = selected.some((rows) => !rows[0].instrument.eastmoney && verifiedUsEastmoney(rows[0].instrument.yahoo));
+        if (needsBackfill) {
+          await this.repository.backfillVerifiedEastmoney();
+          for (const rows of selected) {
+            const verified = !rows[0].instrument.eastmoney ? verifiedUsEastmoney(rows[0].instrument.yahoo) : null;
+            if (verified) for (const rule of rows) rule.instrument.eastmoney = verified;
+          }
+        }
+      }
       let windows: ScanWindow[];
       try { windows = dueWindows(market, this.repository.clock()); }
       catch { for (const row of selected.flat()) await this.repository.recordFailure(row, "交易日历尚未覆盖，已停止自动采集"); continue; }
@@ -93,7 +112,15 @@ export class AlertScheduler {
         const id = `${market}:${window.sessionDate}:${window.end}`;
         const previous = await this.repository.prisma.marketScan.findUnique({ where: { id } });
         if (previous && previous.status !== "running" && previous.status !== "partial") continue;
-        if (!canFetchWindow(window, this.repository.clock())) continue;
+        const scanStarted = this.repository.clock();
+        if (!canFetchWindow(window, scanStarted)) continue;
+        const priorReport = previous?.report && typeof previous.report === "object" && !Array.isArray(previous.report)
+          ? previous.report as Record<string, unknown>
+          : null;
+        const scheduledRetryAt = typeof priorReport?.nextRetryAt === "number" && Number.isFinite(priorReport.nextRetryAt)
+          ? priorReport.nextRetryAt
+          : null;
+        if (previous?.status === "partial" && scheduledRetryAt !== null && scanStarted < scheduledRetryAt) continue;
         await this.repository.prisma.marketScan.upsert({ where: { id }, create: { id, market, windowEnd: new Date(window.end), status: "running", report: {}, createdAt: new Date(started) }, update: { status: "running" } });
         const reports: unknown[] = [];
         await mapLimited(selected, 8, async (rows) => {
@@ -102,7 +129,22 @@ export class AlertScheduler {
           catch { for (const r of pending) await this.repository.recordFailure(r, "采集任务中断、超时或维护中"); reports.push({ code: rows[0].instrument.code, error: "采集任务中断、超时或维护中" }); }
         });
         const failed = reports.some((r) => r && typeof r === "object" && "error" in r && Boolean(r.error));
-        await this.repository.prisma.marketScan.update({ where: { id }, data: { status: failed ? "partial" : "complete", report: jsonValue({ window, instruments: reports, durationMs: this.repository.clock() - started }), finishedAt: new Date(this.repository.clock()) } });
+        const priorAttempts = typeof priorReport?.attempts === "number" && Number.isFinite(priorReport.attempts) ? priorReport.attempts : 0;
+        const nextRetryAt = failed ? nextClosingRetryAt(window, scanStarted) : null;
+        await this.repository.prisma.marketScan.update({
+          where: { id },
+          data: {
+            status: failed ? "partial" : "complete",
+            report: jsonValue({
+              window,
+              instruments: reports,
+              durationMs: this.repository.clock() - started,
+              attempts: priorAttempts + 1,
+              ...(nextRetryAt !== null ? { nextRetryAt } : {}),
+            }),
+            finishedAt: new Date(this.repository.clock()),
+          },
+        });
         scans++;
       }
     }
@@ -160,7 +202,7 @@ export class AlertScheduler {
       if (provider === "eastmoney" && !product.eastmoney) return { provider, bars: [], basis: null, fetchedAt: new Date(this.repository.clock()).toISOString(), durationMs: 0, error: "该产品未配置可用备用源" } satisfies SourceResult;
       return this.limiter.run(provider, async () => {
         await beforeRequest();
-        return (this.options.source ?? fetchSource)(provider, product, range, maxDays, await this.repository.basis(product.id, provider, window.sessionDate), { signal: requestSignal, beforeRequest });
+        return (this.options.source ?? fetchSource)(provider, product, range, maxDays, await this.repository.basis(product.id, provider, window.sessionDate), { signal: requestSignal, beforeRequest, clock: this.repository.clock });
       });
     };
     const primary = await get(product.market === "cn" ? "tencent" : "yahoo");

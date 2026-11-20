@@ -55,16 +55,24 @@ export function nextScanAt(market: Market, now: number): number | null {
   }
   return null;
 }
+export const CLOSING_INITIAL_DEADLINE_MS = 60_000;
+export const US_CLOSING_GRACE_MS = 10 * 60_000;
+export const US_CLOSING_RETRY_INTERVAL_MS = 60_000;
+export function closingGraceMs(market: Market): number {
+  return market === "us" ? US_CLOSING_GRACE_MS : CLOSING_INITIAL_DEADLINE_MS;
+}
+
 export function dueWindows(market: Market, now: number): ScanWindow[] {
   const sessionDate = dateInZone(now, ZONES[market]);
+  const grace = closingGraceMs(market);
   return segments(market, sessionDate).flatMap((s): ScanWindow[] => {
-    if (now < s.start || now >= s.end + 60000) return [];
+    if (now < s.start || now >= s.end + grace) return [];
     const closing = now >= s.end;
     if (closing && now < s.end + 30000) return [];
     const end = closing ? s.end : s.start + Math.floor((now - s.start - 15000) / 600000) * 600000;
     if (end <= s.start || end >= s.end && !closing) return [];
     const runAt = end + (closing ? 30000 : 15000);
     return [{ market, sessionDate, segmentStart: s.start, segmentEnd: s.end, start: end - 600000, end, runAt,
-      deadline: closing ? s.end + 60000 : Math.min(s.end, now + 120000), kind: closing ? "closing" : "intraday" }];
+      deadline: closing ? s.end + grace : Math.min(s.end, now + 120000), kind: closing ? "closing" : "intraday" }];
   });
 }

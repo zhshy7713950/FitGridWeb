@@ -322,15 +322,22 @@
 
 /* ---------------- Single-DOM Responsive Rule Table ---------------- */
 .ruleTable {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 1.3fr)
+    minmax(96px, 0.9fr)
+    minmax(110px, 1fr)
+    minmax(min-content, 0.9fr)
+    auto;
+  column-gap: 12px;
 }
 
 .ruleHeader,
 .ruleRow {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(170px, 1.3fr) minmax(110px, 0.9fr) minmax(145px, 1fr) minmax(90px, 0.75fr) auto;
-  gap: 12px;
+  grid-template-columns: subgrid;
+  row-gap: 10px;
   align-items: center;
   padding: 10px 18px;
 }
@@ -400,11 +407,17 @@
   color: var(--text-muted);
 }
 
+.ruleGapCell,
+.ruleStatusCell {
+  min-width: 0;
+}
+
 .gapWrap {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 120px;
+  min-width: 110px;
+  width: 100%;
 }
 
 .gapText {
@@ -953,11 +966,17 @@
     justify-content: space-between;
   }
 
+  .ruleTable {
+    display: flex;
+    flex-direction: column;
+  }
+
   .ruleHeader {
     display: none;
   }
 
   .ruleRow {
+    grid-column: auto;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
     padding: 12px 14px;

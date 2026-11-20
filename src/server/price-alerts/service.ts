@@ -3,7 +3,7 @@ import { ApiError } from "@/server/http/api-error";
 import { calendarWarning, dateInZone, nextScanAt, segments, ZONES } from "./calendar";
 import { decryptKey, encryptKey, sendBark } from "./bark";
 import { AlertRepository, asInstrument } from "./repository";
-import { assertDailyBasis, fetchDailyBasis, resolveInstrument } from "./market-data";
+import { assertDailyBasis, fetchDailyBasis, resolveInstrument, verifiedUsEastmoney } from "./market-data";
 import { searchInstruments } from "./instrument-search";
 import { ruleSchema } from "./engine";
 import type { Instrument, Market, Provider } from "./types";
@@ -30,17 +30,25 @@ export class PriceAlertService {
     const sessionDate = dateInZone(next, ZONES[product.market]);
     const currentDate = dateInZone(now, ZONES[product.market]);
     const inSession = sessionDate === currentDate && segments(product.market, currentDate).some((s) => now >= s.start && now < s.end);
-    const providers: Provider[] = [product.market === "cn" ? "tencent" : "yahoo"];
-    if (product.eastmoney) providers.push("eastmoney");
+    let target = product;
+    if (target.market === "us" && !target.eastmoney) {
+      const verified = verifiedUsEastmoney(target.yahoo);
+      if (verified) {
+        if (typeof this.repository.backfillVerifiedEastmoney === "function") await this.repository.backfillVerifiedEastmoney();
+        target = { ...target, eastmoney: verified };
+      }
+    }
+    const providers: Provider[] = [target.market === "cn" ? "tencent" : "yahoo"];
+    if (target.eastmoney) providers.push("eastmoney");
     let maximum = 0;
     let unavailable = false;
     for (const provider of providers) {
-      let basis = inSession ? await this.repository.basis(product.id, provider, sessionDate) : null;
-      if (basis) { try { assertDailyBasis(basis, product.market, sessionDate, provider); } catch { basis = null; } }
+      let basis = inSession ? await this.repository.basis(target.id, provider, sessionDate) : null;
+      if (basis) { try { assertDailyBasis(basis, target.market, sessionDate, provider); } catch { basis = null; } }
       if (!basis || basis.closes.length < days - 1) {
-        try { basis = await fetchDailyBasis(provider, product, sessionDate, { beforeRequest: this.config.beforeRequest }); }
+        try { basis = await fetchDailyBasis(provider, target, sessionDate, { beforeRequest: this.config.beforeRequest }); }
         catch { unavailable = true; continue; }
-        if (inSession) await this.repository.saveSource(product, { provider, bars: [], basis, fetchedAt: basis.fetchedAt, error: null, durationMs: 0 }, sessionDate, false);
+        if (inSession) await this.repository.saveSource(target, { provider, bars: [], basis, fetchedAt: basis.fetchedAt, error: null, durationMs: 0 }, sessionDate, false);
       }
       maximum = Math.max(maximum, basis.closes.length);
       if (basis.closes.length >= days - 1) return;

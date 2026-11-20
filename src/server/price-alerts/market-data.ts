@@ -134,7 +134,7 @@ export function historySum(basis: DailyBasis, days: number): string {
   return basis.closes.slice(-(days - 1)).reduce((sum, row) => sum.plus(row.close), new Decimal(0)).toString();
 }
 
-interface RequestOptions { signal?: AbortSignal; timeoutMs?: number; beforeRequest?: () => Promise<void> }
+interface RequestOptions { signal?: AbortSignal; timeoutMs?: number; beforeRequest?: () => Promise<void>; clock?: () => number }
 export async function fetchText(url: string, options: RequestOptions = {}, encoding = "utf-8") {
   await options.beforeRequest?.();
   const signal = AbortSignal.any([AbortSignal.timeout(options.timeoutMs ?? 5000), ...(options.signal ? [options.signal] : [])]);
@@ -153,16 +153,23 @@ export async function fetchJson(url: string, options: RequestOptions = {}): Prom
   const text = await fetchText(url, options);
   try { return JSON.parse(text); } catch { throw new Error("行情响应不是有效 JSON"); }
 }
-export function sourceUrl(provider: Provider, product: Instrument, daily = false): string {
+export function sourceUrl(provider: Provider, product: Instrument, daily = false, window?: ScanWindow): string {
   if (provider === "tencent") return daily
     ? `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${product.tencent},day,,,640,qfq`
     : `https://ifzq.gtimg.cn/appstock/app/kline/mkline?param=${product.tencent},m1,,50`;
-  if (provider === "yahoo") return `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(product.yahoo!)}?interval=${daily ? "1d&range=5y&includeAdjustedClose=true" : "1m&range=1d"}&includePrePost=false`;
+  if (provider === "yahoo") {
+    if (!daily && window?.kind === "closing") {
+      const period1 = Math.floor(window.start / 1000);
+      const period2 = Math.floor(window.end / 1000) + 60;
+      return `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(product.yahoo!)}?interval=1m&period1=${period1}&period2=${period2}&includePrePost=false`;
+    }
+    return `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(product.yahoo!)}?interval=${daily ? "1d&range=5y&includeAdjustedClose=true" : "1m&range=1d"}&includePrePost=false`;
+  }
   return `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${encodeURIComponent(product.eastmoney!)}&klt=${daily ? 101 : 1}&fqt=${daily ? 1 : 0}&lmt=${daily ? 600 : 50}&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56`;
 }
 
 export async function fetchDailyBasis(provider: Provider, product: Instrument, sessionDate: string, options: RequestOptions): Promise<DailyBasis> {
-  return parseDaily(provider, await fetchJson(sourceUrl(provider, product, true), options), product, sessionDate, new Date().toISOString());
+  return parseDaily(provider, await fetchJson(sourceUrl(provider, product, true), options), product, sessionDate, new Date((options.clock ?? Date.now)()).toISOString());
 }
 
 export async function selectSources(primary: SourceResult, needsMA: boolean, backupFetch: () => Promise<SourceResult>, requiredDays = 2) {
@@ -174,23 +181,57 @@ export async function selectSources(primary: SourceResult, needsMA: boolean, bac
 }
 
 export async function fetchSource(provider: Provider, product: Instrument, window: ScanWindow, requiredDays: number, basis: DailyBasis | null, options: RequestOptions): Promise<SourceResult> {
+  const clock = options.clock ?? Date.now;
   const started = performance.now(); let bars: MinuteBar[] = []; let error: string | null = null;
   let dailyError: string | null = null;
   let missingMinutes: string[] = [];
   if (basis) { try { assertDailyBasis(basis, product.market, window.sessionDate, provider); } catch { basis = null; } }
   try {
-    const body = await fetchJson(sourceUrl(provider, product), options);
-    const receivedAt = Date.now();
+    const body = await fetchJson(sourceUrl(provider, product, false, window), options);
+    const receivedAt = clock();
     const assessed = assessWindow(parseMinutes(provider, body, product, { window, receivedAt }), window, receivedAt);
     missingMinutes = assessed.missing;
     if (missingMinutes.length) throw new Error(`分钟覆盖不完整，缺少 ${missingMinutes.length} 分钟（UTC 起始时间：${missingMinutes.slice(0, 3).join("、")}）`);
     bars = assessed.bars;
     if (requiredDays > 0 && (!basis || basis.closes.length < requiredDays - 1)) {
-      try { basis = parseDaily(provider, await fetchJson(sourceUrl(provider, product, true), options), product, window.sessionDate, new Date().toISOString()); }
+      try { basis = parseDaily(provider, await fetchJson(sourceUrl(provider, product, true), options), product, window.sessionDate, new Date(clock()).toISOString()); }
       catch (cause) { basis = null; dailyError = cause instanceof Error && /^(均线日线|日线|Yahoo|腾讯|东方财富|行情返回 HTTP)/.test(cause.message) ? cause.message : "均线日线不可用"; }
     }
   } catch (cause) { error = cause instanceof Error && /^(分钟|行情|腾讯|Yahoo|东方|同一)/.test(cause.message) ? cause.message : "行情请求失败或超时"; }
-  return { provider, bars, basis: basis?.sessionDate === window.sessionDate ? basis : null, fetchedAt: new Date().toISOString(), durationMs: Math.round(performance.now() - started), error, missingMinutes, ...(dailyError ? { dailyError } : {}) };
+  return { provider, bars, basis: basis?.sessionDate === window.sessionDate ? basis : null, fetchedAt: new Date(clock()).toISOString(), durationMs: Math.round(performance.now() - started), error, missingMinutes, ...(dailyError ? { dailyError } : {}) };
+}
+
+export const VERIFIED_US_EASTMONEY: Readonly<Record<string, string>> = Object.freeze({
+  AAPL: "105.AAPL",
+  QQQ: "105.QQQ",
+  SPY: "107.SPY",
+  SCHD: "107.SCHD",
+});
+
+export function isValidUsEastmoneyId(secid: unknown, yahoo: string | null | undefined): secid is string {
+  if (typeof secid !== "string" || !yahoo) return false;
+  const symbol = yahoo.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol)) return false;
+  return /^(?:105|106|107)\./.test(secid) && secid.slice(4) === symbol;
+}
+
+export function verifiedUsEastmoney(yahoo: string | null | undefined): string | null {
+  if (!yahoo) return null;
+  const symbol = yahoo.trim().toUpperCase();
+  return Object.hasOwn(VERIFIED_US_EASTMONEY, symbol) ? VERIFIED_US_EASTMONEY[symbol] : null;
+}
+
+export function parseEastmoneyUsSuggest(body: unknown, yahoo: string): string | null {
+  const data = object(object(body).QuotationCodeTable).Data;
+  if (!Array.isArray(data)) return null;
+  const symbol = yahoo.trim().toUpperCase();
+  const matches = [...new Set(
+    data
+      .map(object)
+      .filter((r) => typeof r.Code === "string" && r.Code.trim().toUpperCase() === symbol && isValidUsEastmoneyId(r.QuoteID, symbol))
+      .map((r) => String(r.QuoteID)),
+  )];
+  return matches.length === 1 ? matches[0] : null;
 }
 
 export function domesticKind(code:string,name:string):Instrument['kind'] {
@@ -224,13 +265,13 @@ export async function resolveInstrument(market: Market, rawCode: string, options
     if (meta.currency !== "USD" || !["EQUITY", "ETF"].includes(String(meta.instrumentType)) || meta.exchangeTimezoneName !== ZONES.us) throw new Error("首版仅支持美元计价的美股股票和 ETF");
     name = String(meta.longName ?? meta.shortName ?? yahoo); kind = meta.instrumentType === "ETF" ? "etf" : "stock";
   }
-  let eastmoney: string | null = market === "cn" ? `${code.endsWith(".SH") ? 1 : 0}.${code.slice(0, 6)}` : null;
-  if (market === "us") {
+  let eastmoney: string | null = market === "cn"
+    ? `${code.endsWith(".SH") ? 1 : 0}.${code.slice(0, 6)}`
+    : verifiedUsEastmoney(yahoo);
+  if (market === "us" && !eastmoney) {
     try {
       const body = await fetchJson(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(yahoo!)}&type=14&count=10`, options);
-      const rows = array(object(object(body).QuotationCodeTable).Data);
-      const found = rows.map(object).find((r) => String(r.Code).toUpperCase() === yahoo && /^(105|106|107)\./.test(String(r.QuoteID)));
-      if (found) eastmoney = String(found.QuoteID);
+      eastmoney = parseEastmoneyUsSuggest(body, yahoo!);
     } catch { /* A primary-only instrument is explicit in the resolve response. */ }
   }
   return { code: canonical, name: name.slice(0, 160), market, currency: market === "cn" ? "CNY" : "USD", kind, tencent, yahoo, eastmoney };

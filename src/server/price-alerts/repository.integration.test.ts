@@ -55,4 +55,19 @@ describe.skipIf(!databaseUrl)("persistent owner-scoped alerts", () => {
     await admin.updateStatusAtomically(owners[0], "disabled");
     expect(await repo.scope(owners[0], (tx) => tx.priceAlert.count({ where: { enabled: true } }))).toBe(0);
   });
+  it("preserves existing valid eastmoney on null upsert and idempotently backfills verified US rows", async () => {
+    const msft = await repo.saveInstrument({ code: `M${randomUUID().slice(0, 7)}.US`, name: "Custom US", market: "us", currency: "USD", kind: "stock", yahoo: "MSFT", eastmoney: "105.MSFT", tencent: null });
+    const schdCode = `S${randomUUID().slice(0, 7)}.US`;
+    try {
+      const preserved = await repo.saveInstrument({ code: msft.code, name: "Custom US", market: "us", currency: "USD", kind: "stock", yahoo: "MSFT", eastmoney: null, tencent: null });
+      expect(preserved.eastmoney).toBe("105.MSFT");
+      await prisma.marketInstrument.create({ data: { code: schdCode, name: "SCHD", market: "us", currency: "USD", kind: "etf", yahoo: "SCHD", eastmoney: null, tencent: null } });
+      await repo.backfillVerifiedEastmoney();
+      await repo.backfillVerifiedEastmoney();
+      expect((await prisma.marketInstrument.findUnique({ where: { code: schdCode } }))?.eastmoney).toBe("107.SCHD");
+      expect((await prisma.marketInstrument.findUnique({ where: { code: msft.code } }))?.eastmoney).toBe("105.MSFT");
+    } finally {
+      await prisma.marketInstrument.deleteMany({ where: { code: { in: [msft.code, schdCode] } } });
+    }
+  });
 });

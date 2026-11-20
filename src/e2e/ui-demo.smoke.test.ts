@@ -838,4 +838,63 @@ describe.sequential("database-free UI demo", () => {
     expect(consoleErrors).toEqual([]);
   }, 60_000);
 
+  it("aligns price alert table headers with row cells across desktop and tablet viewports without horizontal overflow", async () => {
+    const { page, consoleErrors } = await newPage({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}/price-alerts`, { waitUntil: "networkidle" });
+    const card = page.getByRole("article", { name: "黄金 ETF的提醒" });
+    await expect.poll(() => card.isVisible()).toBe(true);
+
+    // Add a second rule on the same product so multi-row alignment is checked too
+    await card.getByRole("button", { name: "+ 增加" }).click();
+    await page.getByLabel("目标价格").fill("6.50");
+    await page.getByRole("button", { name: "保存提醒" }).click();
+    await expect.poll(() => card.getByText("2 条提醒", { exact: true }).isVisible()).toBe(true);
+
+    for (const width of [1440, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      await expectNoHorizontalOverflow(page);
+
+      const alignments = await page.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll("article"));
+        return cards.map((article) => {
+          const header = Array.from(article.querySelectorAll("div")).find((el) => {
+            const texts = Array.from(el.children).map((c) => c.textContent?.trim());
+            return texts.length === 5 && texts[0] === "监控条件" && texts[4] === "操作";
+          });
+          if (!header) throw new Error("Missing price alert table header");
+          const headerBoxes = Array.from(header.children).map((c) => {
+            const r = c.getBoundingClientRect();
+            return { left: r.left, right: r.right, width: r.width };
+          });
+          const rows = Array.from(article.querySelectorAll('[role="group"][aria-label^="提醒："]'));
+          if (!rows.length) throw new Error("Missing price alert rows");
+          return rows.map((row) => {
+            const cellBoxes = Array.from(row.children).slice(0, 5).map((c) => {
+              const r = c.getBoundingClientRect();
+              return { left: r.left, right: r.right, width: r.width };
+            });
+            return {
+              leftDiffs: [0, 1, 2, 3].map((i) => Math.abs(headerBoxes[i].left - cellBoxes[i].left)),
+              rightDiff: Math.abs(headerBoxes[4].right - cellBoxes[4].right),
+              colWidths: cellBoxes.map((b) => b.width),
+            };
+          });
+        });
+      });
+
+      for (const cardRows of alignments) {
+        for (const row of cardRows) {
+          for (const diff of row.leftDiffs) expect(diff).toBeLessThanOrEqual(1);
+          expect(row.rightDiff).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expectNoHorizontalOverflow(page);
+    expect(consoleErrors).toEqual([]);
+  }, 60_000);
+
 });

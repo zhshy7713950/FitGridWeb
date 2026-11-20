@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { CLOSING_INITIAL_DEADLINE_MS } from "./calendar";
 import { PriceDecimal as Decimal } from "./decimal";
 import { Prisma, type PrismaClient, type PriceAlert } from "@/generated/prisma/client";
 import { ApiError } from "@/server/http/api-error";
 import { conditionsEqual } from "@/features/price-alerts/condition-equality";
 import { evaluateBars, ruleSchema, triggerThreshold } from "./engine";
-import { historySum } from "./market-data";
+import { historySum, isValidUsEastmoneyId, VERIFIED_US_EASTMONEY, verifiedUsEastmoney } from "./market-data";
 import type { AlertCondition, DailyBasis, Instrument, ScanWindow, SourceResult } from "./types";
 
 export const jsonValue = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value));
@@ -34,7 +35,34 @@ export class AlertRepository {
     });
   }
   saveInstrument(input: Omit<Instrument, "id">) {
-    return this.prisma.marketInstrument.upsert({ where: { code: input.code }, create: input, update: input });
+    const validEastmoney = input.market === "us"
+      ? (isValidUsEastmoneyId(input.eastmoney, input.yahoo) ? input.eastmoney : verifiedUsEastmoney(input.yahoo))
+      : input.eastmoney;
+    const base = {
+      code: input.code,
+      name: input.name,
+      market: input.market,
+      currency: input.currency,
+      kind: input.kind,
+      tencent: input.tencent,
+      yahoo: input.yahoo,
+    };
+    return this.prisma.marketInstrument.upsert({
+      where: { code: input.code },
+      create: { ...base, eastmoney: validEastmoney },
+      update: validEastmoney ? { ...base, eastmoney: validEastmoney } : base,
+    });
+  }
+  async backfillVerifiedEastmoney(): Promise<number> {
+    let updated = 0;
+    for (const [symbol, secid] of Object.entries(VERIFIED_US_EASTMONEY)) {
+      const result = await this.prisma.marketInstrument.updateMany({
+        where: { market: "us", eastmoney: null, OR: [{ code: `${symbol}.US` }, { yahoo: symbol }] },
+        data: { eastmoney: secid },
+      });
+      updated += result.count;
+    }
+    return updated;
   }
   list(ownerId: string) { return this.scope(ownerId, (tx) => tx.priceAlert.findMany({ where: { deletedAt: null }, include: { instrument: true }, orderBy: [{ createdAt: "desc" }, { id: "asc" }], take: 250 })); }
   detail(ownerId: string, id: string) { return this.scope(ownerId, (tx) => tx.priceAlert.findUnique({ where: { id }, include: { instrument: true } })); }
@@ -132,21 +160,24 @@ export class AlertRepository {
       const result = evaluateBars(condition, { armed: current.armed, cursor: current.cursor?.getTime() ?? null, activeFrom: current.activeFrom.getTime() }, source.bars, sum);
       const lastBar = source.bars.at(-1)!;
       const evaluation = { price: lastBar.close, provider: source.provider, minuteEnd: new Date(lastBar.end).toISOString(), fetchedAt: source.fetchedAt, ma: condition.kind === "price" ? null : new Decimal(sum!).plus(lastBar.close).div(condition.days).toString(), threshold: triggerThreshold(condition, sum).toString(), adjustment: source.basis?.adjustment ?? null };
-      await tx.priceAlert.update({ where: { id: rule.id }, data: { armed: result.state.armed, cursor: result.state.cursor === null ? undefined : new Date(result.state.cursor), lastError: null, lastSuccess: new Date(this.clock()), continuityDegraded: current.continuityDegraded || degraded, lastEvaluation: jsonValue(evaluation) } });
+      const now = this.clock();
+      const delayed = window.end < batchEnd || (window.kind === "closing" && now >= window.segmentEnd + CLOSING_INITIAL_DEADLINE_MS);
+      await tx.priceAlert.update({ where: { id: rule.id }, data: { armed: result.state.armed, cursor: result.state.cursor === null ? undefined : new Date(result.state.cursor), lastError: null, lastSuccess: new Date(now), continuityDegraded: current.continuityDegraded || degraded, lastEvaluation: jsonValue(evaluation) } });
       if (!result.events.length) return 0;
       const batchDate = new Date(batchEnd);
       const existing = await tx.priceAlertOutbox.findUnique({ where: { ruleId_version_batchEnd: { ruleId: rule.id, version: rule.version, batchEnd: batchDate } } });
       const outboxId = existing?.id ?? randomUUID();
-      const evidence = { sessionDate: window.sessionDate, sum: sum ?? null, adjustment: source.basis?.adjustment ?? null, basisProvider: source.basis?.provider ?? null, basisFetchedAt: source.basis?.fetchedAt ?? null, fetchedAt: source.fetchedAt, delayed: window.end < batchEnd, continuityDegraded: degraded, condition };
-      const inserted = await tx.priceAlertEvent.createMany({ data: result.events.map((event) => ({ id: randomUUID(), ownerId: rule.ownerId, ruleId: rule.id, version: rule.version, minuteStart: new Date(event.minuteStart), minuteEnd: new Date(event.minuteEnd), price: event.price, threshold: event.threshold, ma: event.ma, provider: source.provider, evidence: jsonValue(evidence), outboxId, createdAt: new Date(this.clock()) })), skipDuplicates: true });
+      const evidence = { sessionDate: window.sessionDate, sum: sum ?? null, adjustment: source.basis?.adjustment ?? null, basisProvider: source.basis?.provider ?? null, basisFetchedAt: source.basis?.fetchedAt ?? null, fetchedAt: source.fetchedAt, delayed, continuityDegraded: degraded, condition };
+      const inserted = await tx.priceAlertEvent.createMany({ data: result.events.map((event) => ({ id: randomUUID(), ownerId: rule.ownerId, ruleId: rule.id, version: rule.version, minuteStart: new Date(event.minuteStart), minuteEnd: new Date(event.minuteEnd), price: event.price, threshold: event.threshold, ma: event.ma, provider: source.provider, evidence: jsonValue(evidence), outboxId, createdAt: new Date(now) })), skipDuplicates: true });
       const events = await tx.priceAlertEvent.findMany({ where: { outboxId }, orderBy: { minuteStart: "asc" } });
       const first = events[0]; const last = events.at(-1)!;
+      const anyDelayed = delayed || events.some((event) => Boolean(event.evidence && typeof event.evidence === "object" && !Array.isArray(event.evidence) && (event.evidence as Record<string, unknown>).delayed));
       const conditionText = condition.kind === "price" ? `${condition.direction === "up" ? "向上" : "向下"}达到 ${condition.targetPrice} ${current.instrument.currency}`
         : condition.kind === "ma_touch" ? `${condition.direction === "up" ? "向上" : "向下"}达到 ${condition.days} 日均线`
         : `${condition.direction === "up" ? "高于" : "低于"} ${condition.days} 日均线 ${condition.percent}%`;
-      const payload = { id: outboxId, title: `${current.instrument.name} · ${current.instrument.code}`, body: `${conditionText}；${events.length} 次触发\n${first.minuteStart.toISOString()} 至 ${last.minuteEnd.toISOString()}\n判定价 ${last.price.toString()} ${current.instrument.currency}；${source.provider}${window.end < batchEnd ? "；延迟补采" : ""}`, url: `${baseUrl}/price-alerts/${rule.id}?event=${first.id}` };
+      const payload = { id: outboxId, title: `${current.instrument.name} · ${current.instrument.code}`, body: `${conditionText}；${events.length} 次触发\n${first.minuteStart.toISOString()} 至 ${last.minuteEnd.toISOString()}\n判定价 ${last.price.toString()} ${current.instrument.currency}；${source.provider}${anyDelayed ? "；延迟补采" : ""}`, url: `${baseUrl}/price-alerts/${rule.id}?event=${first.id}` };
       if (existing) await tx.priceAlertOutbox.update({ where: { id: existing.id }, data: { payload: jsonValue(payload) } });
-      else await tx.priceAlertOutbox.create({ data: { id: outboxId, ownerId: rule.ownerId, ruleId: rule.id, version: rule.version, channelVersion: channel.version, batchEnd: batchDate, payload: jsonValue(payload), createdAt: new Date(this.clock()), nextAttemptAt: new Date(this.clock()), expiresAt: new Date(this.clock() + 300000) } });
+      else await tx.priceAlertOutbox.create({ data: { id: outboxId, ownerId: rule.ownerId, ruleId: rule.id, version: rule.version, channelVersion: channel.version, batchEnd: batchDate, payload: jsonValue(payload), createdAt: new Date(now), nextAttemptAt: new Date(now), expiresAt: new Date(now + 300000) } });
       return inserted.count;
     });
   }

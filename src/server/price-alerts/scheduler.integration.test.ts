@@ -126,4 +126,70 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("durable collection and outbox",
     expect(await repo.activeRules(owner)).toEqual([]);
     expect((await repo.channel(owner))?.testedAt).toBeNull();
   });
+  it("catches up US closing past +60s with delayed outbox, preserves continuityDegraded, and deduplicates retries", async () => {
+    const usOwner = randomUUID();
+    const usCode = `U${usOwner.slice(0, 8)}.US`;
+    let usNow = Date.parse("2026-11-20T21:00:30Z");
+    const closeEnd = Date.parse("2026-11-20T21:00:00Z");
+    const usRepo = new AlertRepository(prisma, () => usNow);
+    const usAlerts: BarkPayload[] = [];
+    let failPrimary = true;
+    const usScheduler = new AlertScheduler(usRepo, {
+      baseUrl: "https://test.invalid/fitgrid",
+      encryptionKey: secret,
+      beforeRequest: async () => {},
+      source: async (provider, _instrument, win): Promise<SourceResult> => {
+        if (failPrimary) {
+          return { provider, bars: [], basis: null, fetchedAt: new Date(usNow).toISOString(), durationMs: 1, error: "分钟覆盖不完整，缺少 1 分钟", missingMinutes: ["2026-11-20T20:59:00.000Z"] };
+        }
+        const closes = Array.from({ length: 400 }, (_, i) => new Date(Date.parse("2026-11-19T12:00:00Z") - i * 86400000))
+          .filter((d) => ![0, 6].includes(d.getUTCDay())).slice(0, 249).reverse().map((d) => ({ date: d.toISOString().slice(0, 10), close: "31.4051" }));
+        return {
+          provider,
+          bars: Array.from({ length: 10 }, (_, n) => ({ start: win.start + n * 60000, end: win.start + (n + 1) * 60000, open: "32.0", high: "32.2", low: n === 4 ? "31.40" : "31.9", close: "32.1" })),
+          basis: { provider, sessionDate: "2026-11-20", fetchedAt: new Date(usNow).toISOString(), adjustment: "adjusted", closes },
+          fetchedAt: new Date(usNow).toISOString(),
+          durationMs: 1,
+          error: null,
+        };
+      },
+      send: async (_key, payload) => { usAlerts.push(payload); return { accepted: true, permanent: false, error: null }; },
+    });
+    let usInstrumentId = "";
+    try {
+      await prisma.user.create({ data: { id: usOwner, name: "US Catchup", username: usOwner, email: `${usOwner}@test.invalid` } });
+      usInstrumentId = (await usRepo.saveInstrument({ code: usCode, name: "US Test", market: "us", currency: "USD", kind: "etf", yahoo: "VTI", eastmoney: null, tencent: null })).id;
+      await usRepo.saveChannel(usOwner, encryptKey("test-device-key", secret));
+      await usRepo.markChannelTested(usOwner, 1);
+      const priceRule = await usRepo.create(usOwner, { instrumentId: usInstrumentId, condition: { kind: "price", direction: "down", targetPrice: "31.45" }, enabled: true });
+      const maRule = await usRepo.create(usOwner, { instrumentId: usInstrumentId, condition: { kind: "ma_touch", direction: "down", days: 250 }, enabled: true });
+      await usRepo.scope(usOwner, (tx) => tx.priceAlert.updateMany({ data: { activeFrom: new Date(closeEnd - 600000), continuityDegraded: true } }));
+
+      await usScheduler.tick();
+      usNow = closeEnd + 45_000;
+      await usScheduler.tick();
+      expect(usAlerts).toHaveLength(0);
+
+      failPrimary = false;
+      usNow = closeEnd + 105_000;
+      await usScheduler.tick();
+      await usScheduler.tick();
+
+      expect(usAlerts).toHaveLength(2);
+      expect(usAlerts.every((p) => p.body.includes("延迟补采"))).toBe(true);
+      const updated = await usRepo.activeRules(usOwner);
+      expect(updated.every((r) => r.continuityDegraded && r.lastError === null)).toBe(true);
+      const priceEvents = await usRepo.events(usOwner, priceRule.id);
+      const maEvents = await usRepo.events(usOwner, maRule.id);
+      expect(priceEvents).toHaveLength(1);
+      expect(maEvents).toHaveLength(1);
+      expect((priceEvents[0].evidence as Record<string, unknown>).delayed).toBe(true);
+      expect((maEvents[0].evidence as Record<string, unknown>).delayed).toBe(true);
+    } finally {
+      await usRepo.scope(usOwner, async (tx) => { await tx.priceAlert.deleteMany(); await tx.priceAlertChannel.deleteMany(); });
+      if (usInstrumentId) await prisma.marketInstrument.deleteMany({ where: { id: usInstrumentId } });
+      await prisma.user.deleteMany({ where: { id: usOwner } });
+      await prisma.marketScan.deleteMany({ where: { id: { startsWith: "us:2026-11-20" } } });
+    }
+  });
 });

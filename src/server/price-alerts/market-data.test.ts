@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { assessWindow, fetchJson, fetchSource, historySum, parseDaily, parseMinutes, resolveInstrument, selectSources, sourceUrl } from "./market-data";
+import { assessWindow, fetchJson, fetchSource, historySum, isValidUsEastmoneyId, parseDaily, parseEastmoneyUsSuggest, parseMinutes, resolveInstrument, selectSources, sourceUrl, VERIFIED_US_EASTMONEY, verifiedUsEastmoney } from "./market-data";
 import type { Instrument, ScanWindow, SourceResult } from "./types";
 
 const cn: Instrument = { id: "cn", code: "600519.SH", name: "贵州茅台", market: "cn", currency: "CNY", kind: "stock", tencent: "sh600519", yahoo: null, eastmoney: "1.600519" };
@@ -162,4 +162,160 @@ it("retains the exact missing minute in fetch results and its error", async () =
   const result = await fetchSource("yahoo", us, closing, 0, null, {});
   expect(result).toMatchObject({ missingMinutes: ["2026-10-26T19:59:00.000Z"] });
   expect(result.error).toContain("2026-10-26T19:59:00.000Z");
+});
+
+describe("US eastmoney backup mapping and parsing", () => {
+  const yahooChart = (symbol: string, instrumentType: "EQUITY" | "ETF" = "ETF") => ({
+    chart: {
+      result: [{ meta: { symbol, currency: "USD", dataGranularity: "1d", instrumentType, exchangeTimezoneName: "America/New_York", longName: symbol } }],
+      error: null,
+    },
+  });
+
+  it("resolves verified US symbols deterministically without relying on Eastmoney suggest", async () => {
+    expect(VERIFIED_US_EASTMONEY).toEqual({ AAPL: "105.AAPL", QQQ: "105.QQQ", SPY: "107.SPY", SCHD: "107.SCHD" });
+    expect(verifiedUsEastmoney("qqq")).toBe("105.QQQ");
+    expect(verifiedUsEastmoney("SCHD")).toBe("107.SCHD");
+    expect(verifiedUsEastmoney("MSFT")).toBeNull();
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("query1.finance.yahoo.com")) {
+        const sym = decodeURIComponent(url.split("/chart/")[1].split("?")[0]);
+        return Response.json(yahooChart(sym, sym === "AAPL" ? "EQUITY" : "ETF"));
+      }
+      return new Response('jQuery123({"result":{"passportWeb":{}}})');
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await resolveInstrument("us", "QQQ")).toMatchObject({ code: "QQQ.US", eastmoney: "105.QQQ" });
+    expect(await resolveInstrument("us", "qqq.us")).toMatchObject({ code: "QQQ.US", eastmoney: "105.QQQ" });
+    expect(await resolveInstrument("us", "SCHD")).toMatchObject({ code: "SCHD.US", eastmoney: "107.SCHD" });
+    expect(await resolveInstrument("us", "schd.us")).toMatchObject({ code: "SCHD.US", eastmoney: "107.SCHD" });
+    expect(await resolveInstrument("us", "AAPL")).toMatchObject({ code: "AAPL.US", eastmoney: "105.AAPL" });
+    expect(await resolveInstrument("us", "SPY")).toMatchObject({ code: "SPY.US", eastmoney: "107.SPY" });
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("eastmoney.com"))).toBe(false);
+  });
+
+  it("rejects JSONP, unexpected structures, transient errors, and wrong or ambiguous US suggest ids without guessing", async () => {
+    expect(isValidUsEastmoneyId("105.MSFT", "MSFT")).toBe(true);
+    expect(isValidUsEastmoneyId("105.AAPL", "MSFT")).toBe(false);
+    expect(isValidUsEastmoneyId("108.MSFT", "MSFT")).toBe(false);
+    expect(isValidUsEastmoneyId("1.MSFT", "MSFT")).toBe(false);
+
+    expect(parseEastmoneyUsSuggest({ result: { passportWeb: {} } }, "MSFT")).toBeNull();
+    expect(parseEastmoneyUsSuggest({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "105.AAPL" }] } }, "MSFT")).toBeNull();
+    expect(parseEastmoneyUsSuggest({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "108.MSFT" }] } }, "MSFT")).toBeNull();
+    expect(parseEastmoneyUsSuggest({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "105.MSFT" }, { Code: "MSFT", QuoteID: "106.MSFT" }] } }, "MSFT")).toBeNull();
+    expect(parseEastmoneyUsSuggest({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "105.MSFT" }] } }, "MSFT")).toBe("105.MSFT");
+
+    const responses: Array<() => Response> = [
+      () => new Response('jQuery123({"result":{"passportWeb":{}}})'),
+      () => Response.json({ result: { passportWeb: {} } }),
+      () => { throw new Error("network reset"); },
+      () => Response.json({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "105.AAPL" }] } }),
+      () => Response.json({ QuotationCodeTable: { Data: [{ Code: "MSFT", QuoteID: "105.MSFT" }] } }),
+    ];
+    let idx = 0;
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("query1.finance.yahoo.com")) return Response.json(yahooChart("MSFT", "EQUITY"));
+      return responses[idx++]();
+    });
+
+    for (let i = 0; i < 4; i++) {
+      expect(await resolveInstrument("us", "MSFT")).toMatchObject({ code: "MSFT.US", yahoo: "MSFT", eastmoney: null });
+    }
+    expect(await resolveInstrument("us", "MSFT")).toMatchObject({ code: "MSFT.US", yahoo: "MSFT", eastmoney: "105.MSFT" });
+  });
+
+  it("parses 105.QQQ 10-minute bars and 107.SCHD 10-minute + 499-day adjusted daily closes for MA250 while rejecting mismatched market", () => {
+    const qqq: Instrument = { id: "qqq", code: "QQQ.US", name: "Invesco QQQ Trust", market: "us", currency: "USD", kind: "etf", tencent: null, yahoo: "QQQ", eastmoney: "105.QQQ" };
+    const schd: Instrument = { id: "schd", code: "SCHD.US", name: "Schwab US Dividend Equity ETF", market: "us", currency: "USD", kind: "etf", tencent: null, yahoo: "SCHD", eastmoney: "107.SCHD" };
+
+    // Beijing time 2026-11-20 04:51..05:00 = UTC 2026-11-19 20:50..21:00 (US EST closing 15:50..16:00 on 2026-11-19)
+    const closingWin: ScanWindow = {
+      market: "us", sessionDate: "2026-11-19",
+      segmentStart: Date.parse("2026-11-19T14:30:00Z"), segmentEnd: Date.parse("2026-11-19T21:00:00Z"),
+      start: Date.parse("2026-11-19T20:50:00Z"), end: Date.parse("2026-11-19T21:00:00Z"),
+      runAt: Date.parse("2026-11-19T21:00:30Z"), deadline: Date.parse("2026-11-19T21:10:00Z"), kind: "closing",
+    };
+    const klines = Array.from({ length: 10 }, (_, n) => {
+      const min = n === 9 ? "05:00" : `04:${51 + n}`;
+      return `2026-11-20 ${min},659.10,658.90,659.50,658.51,1000`;
+    });
+    const qqqBars = parseMinutes("eastmoney", { rc: 0, data: { market: 105, code: "QQQ", klines } }, qqq, { window: closingWin, receivedAt: closingWin.end + 30000 });
+    expect(assessWindow(qqqBars, closingWin, closingWin.end + 30000).bars).toHaveLength(10);
+    expect(() => parseMinutes("eastmoney", { rc: 0, data: { market: 105, code: "SCHD", klines } }, schd)).toThrow(/匹配/);
+
+    const dates = Array.from({ length: 800 }, (_, i) => new Date(Date.parse("2026-11-18T12:00:00Z") - i * 86400000))
+      .filter((d) => ![0, 6].includes(d.getUTCDay())).slice(0, 499).reverse();
+    const dailyKlines = dates.map((d) => `${d.toISOString().slice(0, 10)},31.50,31.4051,31.60,31.30,100`);
+    const basis = parseDaily("eastmoney", { rc: 0, data: { market: 107, code: "SCHD", klines: dailyKlines } }, schd, "2026-11-19", "2026-11-19T21:00:30Z");
+    expect(basis.closes).toHaveLength(499);
+    expect(Number(historySum(basis, 250))).toBeCloseTo(249 * 31.4051, 4);
+  });
+
+  it("uses explicit period1/period2 for Yahoo closing windows and excludes after-hours bars even past 60s", async () => {
+    const schd: Instrument = { id: "schd", code: "SCHD.US", name: "SCHD", market: "us", currency: "USD", kind: "etf", tencent: null, yahoo: "SCHD", eastmoney: "107.SCHD" };
+    const closingEst: ScanWindow = {
+      market: "us", sessionDate: "2026-11-20",
+      segmentStart: Date.parse("2026-11-20T14:30:00Z"), segmentEnd: Date.parse("2026-11-20T21:00:00Z"),
+      start: Date.parse("2026-11-20T20:50:00Z"), end: Date.parse("2026-11-20T21:00:00Z"),
+      runAt: Date.parse("2026-11-20T21:00:30Z"), deadline: Date.parse("2026-11-20T21:10:00Z"), kind: "closing",
+    };
+    const intradayEst: ScanWindow = {
+      ...closingEst,
+      start: Date.parse("2026-11-20T15:00:00Z"), end: Date.parse("2026-11-20T15:10:00Z"),
+      runAt: Date.parse("2026-11-20T15:10:15Z"), deadline: Date.parse("2026-11-20T15:12:15Z"), kind: "intraday",
+    };
+
+    const closingUrl = sourceUrl("yahoo", schd, false, closingEst);
+    expect(closingUrl).toBe(`https://query1.finance.yahoo.com/v8/finance/chart/SCHD?interval=1m&period1=${closingEst.start / 1000}&period2=${closingEst.end / 1000 + 60}&includePrePost=false`);
+    expect(sourceUrl("yahoo", schd, false, intradayEst)).toBe("https://query1.finance.yahoo.com/v8/finance/chart/SCHD?interval=1m&range=1d&includePrePost=false");
+    expect(sourceUrl("yahoo", schd, false)).toBe("https://query1.finance.yahoo.com/v8/finance/chart/SCHD?interval=1m&range=1d&includePrePost=false");
+
+    // Late retry at +2m45s (21:02:45Z) with after-hours extreme price bars at 21:00Z & 21:01Z
+    const closingEarly: ScanWindow = {
+      market: "us", sessionDate: "2026-11-27",
+      segmentStart: Date.parse("2026-11-27T14:30:00Z"), segmentEnd: Date.parse("2026-11-27T18:00:00Z"),
+      start: Date.parse("2026-11-27T17:50:00Z"), end: Date.parse("2026-11-27T18:00:00Z"),
+      runAt: Date.parse("2026-11-27T18:00:30Z"), deadline: Date.parse("2026-11-27T18:10:00Z"), kind: "closing",
+    };
+    const buildBody = (win: ScanWindow) => {
+      const timestamps = Array.from({ length: 12 }, (_, i) => win.start / 1000 + i * 60);
+      const closes = timestamps.map((_, i) => (i >= 10 ? 1.0 : 34.5));
+      const lows = timestamps.map((_, i) => (i >= 10 ? 0.5 : 34.1836));
+      const highs = timestamps.map((_, i) => (i >= 10 ? 999 : 34.6));
+      return {
+        chart: {
+          result: [{
+            meta: { symbol: "SCHD", currency: "USD", dataGranularity: "1m" },
+            timestamp: timestamps,
+            indicators: { quote: [{ open: closes, close: closes, high: highs, low: lows }] },
+          }],
+          error: null,
+        },
+      };
+    };
+
+    const requestedUrls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      requestedUrls.push(url);
+      const isEarly = url.includes(`period1=${closingEarly.start / 1000}`);
+      return Response.json(buildBody(isEarly ? closingEarly : closingEst));
+    });
+
+    const resEst = await fetchSource("yahoo", schd, closingEst, 0, null, { clock: () => Date.parse("2026-11-20T21:02:45Z") });
+    expect(requestedUrls[0]).toBe(closingUrl);
+    expect(resEst.error).toBeNull();
+    expect(resEst.bars).toHaveLength(10);
+    expect(resEst.bars.at(-1)?.end).toBe(closingEst.end);
+    expect(resEst.bars.every((b) => Number(b.low) >= 34 && Number(b.high) <= 35)).toBe(true);
+
+    const resEarly = await fetchSource("yahoo", schd, closingEarly, 0, null, { clock: () => Date.parse("2026-11-27T18:02:45Z") });
+    expect(requestedUrls[1]).toContain(`period1=${closingEarly.start / 1000}&period2=${closingEarly.end / 1000 + 60}`);
+    expect(resEarly.error).toBeNull();
+    expect(resEarly.bars).toHaveLength(10);
+    expect(resEarly.bars.at(-1)?.end).toBe(closingEarly.end);
+    expect(resEarly.fetchedAt).toBe("2026-11-27T18:02:45.000Z");
+  });
 });
