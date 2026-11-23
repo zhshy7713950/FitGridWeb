@@ -4,13 +4,12 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { ClientApiError } from "@/lib/api-client";
+
+import type { GridTradeDetail } from "./types";
 import type { GridTradeListController } from "./use-grid-trades";
 
-const navigation = vi.hoisted(() => ({
-  push: vi.fn(),
-}));
-
-vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { GridWorkspaceView } from "./grid-workspace";
 import styles from "./grid-workspace.module.css";
@@ -26,6 +25,93 @@ const product = {
   createdAt: "2026-09-01T00:00:00Z",
   updatedAt: "2026-09-01T00:30:00Z",
 };
+
+const shortProduct = {
+  ...product,
+  id: "g2",
+  productName: "标普空头",
+  productCode: "513500",
+  maxPrice: "2.1100",
+  isShort: true,
+  perShare: "2500",
+  updatedAt: "2026-09-02T01:00:00Z",
+};
+
+function makeDetail(override: Partial<GridTradeDetail> = {}): GridTradeDetail {
+  return {
+    ...product,
+    input: {
+      productName: product.productName,
+      productCode: product.productCode,
+      maxPrice: product.maxPrice,
+      minTradeQuantity: "100",
+      gearAmplitude: "5",
+      perShare: product.perShare,
+      keepShare: 2,
+      increaseAmplitude: 5,
+      mediumAmplitude: 15,
+      bigAmplitude: 30,
+      maxAmplitude: 60,
+      isShort: product.isShort,
+      category: "ETF",
+      sortOrder: 0,
+      algorithmVersion: "android-v2.1.0",
+    },
+    calculation: {
+      items: [
+        {
+          sequence: 1,
+          gridType: 1,
+          gear: "5",
+          buyPrice: "6.574",
+          buyCount: "300",
+          buyAmount: "1972.2",
+          sellPrice: "6.92",
+          sellCount: "300",
+          sellAmount: "2076",
+          profitAmount: "103.8",
+          profitRate: "0.0526",
+          keepProfit: "34.6",
+          keepCount: "5",
+        },
+        {
+          sequence: 2,
+          gridType: 2,
+          gear: "15",
+          buyPrice: "5.882",
+          buyCount: "1400",
+          buyAmount: "8234.8",
+          sellPrice: "6.228",
+          sellCount: "1300",
+          sellAmount: "8096.4",
+          profitAmount: "450",
+          profitRate: "0.055",
+          keepProfit: "60",
+          keepCount: "10",
+        },
+        {
+          sequence: 3,
+          gridType: 3,
+          gear: "30",
+          buyPrice: "4.844",
+          buyCount: "1800",
+          buyAmount: "8719.2",
+          sellPrice: "5.536",
+          sellCount: "1700",
+          sellAmount: "9411.2",
+          profitAmount: "1100",
+          profitRate: "0.12",
+          keepProfit: "120",
+          keepCount: "20",
+        },
+      ],
+      totalBuyAmount: "18926.2",
+      totalProfitAmount: "1653.8",
+      totalProfitRate: "0.0874",
+    },
+    ...override,
+  };
+}
 
 function controller(
   patch: Partial<GridTradeListController> = {},
@@ -54,40 +140,142 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
-  navigation.push.mockReset();
   document.body.style.removeProperty("overflow");
 });
 
-it("renders one responsive product table with KPI strip, quick actions, and zero decorative eyebrows", async () => {
+it("renders product roster, direction filter, KPI strip, and detail links without caliper or duplicate product table", async () => {
   const user = userEvent.setup();
-  const shortProduct = { ...product, id: "g2", productName: "标普空头", productCode: "513500", maxPrice: "2.1100", isShort: true, perShare: "2500", updatedAt: "2026-09-02T01:00:00Z" };
   render(<GridWorkspaceView controller={controller({ items: [product, shortProduct] })} />);
 
   expect(screen.queryByText(/Grid strategies/i)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /游标卡尺/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /价格轨道/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("table", { name: "网格产品" })).not.toBeInTheDocument();
+
   const kpiStrip = screen.getByRole("region", { name: "策略概览" });
   expect(kpiStrip).toHaveTextContent("4,000");
   expect(kpiStrip).toHaveTextContent("1 / 1");
 
-  const table = screen.getByRole("table", { name: "网格产品" });
-  expect(within(table).getByText("当前账号的网格产品")).toBeInTheDocument();
-  for (const heading of ["产品名称", "产品代码", "方向", "最高价", "每份金额", "更新时间", "快捷分析"]) {
-    expect(within(table).getByRole("columnheader", { name: heading })).toBeInTheDocument();
-  }
-  for (const value of ["黄金ETF网格", "518880", "做多", "6.9200", "1,500", "09-01 08:30"]) {
-    expect(within(table).getByText(value)).toBeInTheDocument();
-  }
-  expect(within(table).getByText("09-01 08:30").closest("time")).toHaveAttribute(
-    "datetime",
-    "2026-09-01T00:30:00Z",
+  const roster = screen.getByRole("listbox", { name: "产品列表" });
+  expect(within(roster).getByRole("option", { name: /黄金ETF网格/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
   );
-  expect(within(table).getAllByRole("link", { name: "估值" })[0]).toHaveAttribute("href", "/grids/g1/valuation");
-  expect(within(table).getAllByRole("link", { name: "设提醒" })[0]).toHaveAttribute("href", "/price-alerts/new?code=518880");
-  expect(screen.queryByRole("list", { name: "网格产品卡片" })).not.toBeInTheDocument();
-  expect(within(table).queryByText("android-v2.1.0")).not.toBeInTheDocument();
+  expect(within(roster).getByText("518880")).toBeInTheDocument();
+  expect(within(roster).getByText(/6\.9200/)).toBeInTheDocument();
+  expect(within(roster).getByText(/1,500/)).toBeInTheDocument();
+  expect(within(roster).getByText("做多")).toBeInTheDocument();
+  expect(within(roster).getByText("标普空头")).toBeInTheDocument();
+  expect(within(roster).queryByText("android-v2.1.0")).not.toBeInTheDocument();
+
+  expect(screen.getByRole("link", { name: "黄金ETF网格" })).toHaveAttribute("href", "/grids/g1");
+  expect(screen.getByRole("link", { name: "完整 13 列明细" })).toHaveAttribute("href", "/grids/g1");
+  expect(screen.getByRole("link", { name: "查看估值分位" })).toHaveAttribute(
+    "href",
+    "/grids/g1/valuation",
+  );
+  expect(screen.getByRole("link", { name: "设股价提醒" })).toHaveAttribute(
+    "href",
+    "/price-alerts/new?code=518880",
+  );
 
   await user.click(screen.getByRole("button", { name: "做空 (1)" }));
-  expect(within(table).queryByText("黄金ETF网格")).not.toBeInTheDocument();
-  expect(within(table).getByText("标普空头")).toBeInTheDocument();
+  expect(within(roster).queryByText("黄金ETF网格")).not.toBeInTheDocument();
+  expect(within(roster).getByText("标普空头")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "标普空头" })).toHaveAttribute("href", "/grids/g2");
+});
+
+it("loads real grid detail rows, marks buy red and sell green, and updates the top readout on row selection", async () => {
+  const user = userEvent.setup();
+  const detail1 = makeDetail();
+  const detail2 = makeDetail({
+    ...shortProduct,
+    calculation: {
+      items: [
+        {
+          sequence: 1,
+          gridType: 1,
+          gear: "5",
+          buyPrice: "2.11",
+          buyCount: "1200",
+          buyAmount: "2532",
+          sellPrice: "2.215",
+          sellCount: "1100",
+          sellAmount: "2436.5",
+          profitAmount: "115.5",
+          profitRate: "0.045",
+          keepProfit: "0",
+          keepCount: "0",
+        },
+      ],
+      totalBuyAmount: "2532",
+      totalProfitAmount: "115.5",
+      totalProfitRate: "0.045",
+    },
+  });
+
+  const loadDetail = vi.fn(async (id: string) => (id === "g2" ? detail2 : detail1));
+  render(
+    <GridWorkspaceView
+      controller={controller({ items: [product, shortProduct] })}
+      loadDetail={loadDetail}
+    />,
+  );
+
+  const detailTable = await screen.findByRole("table", { name: "网格明细" });
+  expect(loadDetail).toHaveBeenCalledWith("g1", expect.any(AbortSignal));
+  expect(within(detailTable).getByText("小网")).toBeInTheDocument();
+  expect(within(detailTable).getByText("中网")).toBeInTheDocument();
+  expect(within(detailTable).getByText("大网")).toBeInTheDocument();
+
+  const readout = screen.getByRole("region", { name: "选中档位买卖信息" });
+  expect(readout).toHaveTextContent("第 1 档");
+  expect(readout).toHaveTextContent("6.574");
+  expect(readout).toHaveTextContent("6.92");
+
+  const buyPriceCell = within(readout).getByText("买入价").closest("[data-trade-side]");
+  const buyCountCell = within(readout).getByText("买入量").closest("[data-trade-side]");
+  const sellPriceCell = within(readout).getByText("卖出价").closest("[data-trade-side]");
+  const sellCountCell = within(readout).getByText("卖出量").closest("[data-trade-side]");
+  expect(buyPriceCell).toHaveAttribute("data-trade-side", "buy");
+  expect(buyCountCell).toHaveAttribute("data-trade-side", "buy");
+  expect(sellPriceCell).toHaveAttribute("data-trade-side", "sell");
+  expect(sellCountCell).toHaveAttribute("data-trade-side", "sell");
+
+  const secondRow = within(detailTable).getByRole("button", { name: "选择第 2 档" }).closest("tr")!;
+  await user.click(secondRow);
+
+  expect(secondRow).toHaveAttribute("aria-selected", "true");
+  expect(readout).toHaveTextContent("第 2 档");
+  expect(readout).toHaveTextContent("5.882");
+  expect(readout).toHaveTextContent("1,400");
+  expect(readout).toHaveTextContent("6.228");
+  expect(readout).toHaveTextContent("1,300");
+
+  await user.click(screen.getByRole("option", { name: /标普空头/ }));
+  expect(loadDetail).toHaveBeenCalledWith("g2", expect.any(AbortSignal));
+  expect(await within(readout).findByText("2.11")).toBeInTheDocument();
+  expect(readout).toHaveTextContent("第 1 档");
+  expect(readout).toHaveTextContent("1,200");
+  expect(readout).toHaveTextContent("2.215");
+  expect(readout).toHaveTextContent("1,100");
+});
+
+it("shows an error and retries loading grid details when the detail request fails", async () => {
+  const user = userEvent.setup();
+  const loadDetail = vi
+    .fn()
+    .mockRejectedValueOnce(new ClientApiError(500, "INTERNAL", "读取明细失败"))
+    .mockResolvedValueOnce(makeDetail());
+
+  render(<GridWorkspaceView controller={controller()} loadDetail={loadDetail} />);
+
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("读取明细失败");
+
+  await user.click(within(alert).getByRole("button", { name: "重试" }));
+  expect(await screen.findByRole("table", { name: "网格明细" })).toBeInTheDocument();
+  expect(loadDetail).toHaveBeenCalledTimes(2);
 });
 
 it("links each product name to its stable detail route and offers all account actions from the heading", async () => {
@@ -136,16 +324,6 @@ it("offers the four heading actions in order from the mobile action menu", async
   expect(screen.getByRole("dialog", { name: "数据备份" })).toBeInTheDocument();
 });
 
-it("opens a product detail when a non-link cell in its row is clicked", async () => {
-  const user = userEvent.setup();
-  render(<GridWorkspaceView controller={controller()} />);
-
-  await user.click(screen.getByText("518880"));
-
-  expect(navigation.push).toHaveBeenCalledTimes(1);
-  expect(navigation.push).toHaveBeenCalledWith(`/grids/${product.id}`);
-});
-
 it("passes app-relative import hrefs to Next Link even when a base path is configured", () => {
   vi.stubEnv("NEXT_PUBLIC_APP_BASE_PATH", "/fitgrid");
   render(<GridWorkspaceView controller={controller({ items: [] })} />);
@@ -157,7 +335,7 @@ it("passes app-relative import hrefs to Next Link even when a base path is confi
   }
 });
 
-it("keeps maximum-length codes and decimal values intact in the shared table", () => {
+it("keeps maximum-length codes and decimal values intact in the shared roster", () => {
   const maximumProduct = {
     ...product,
     productCode: "A".repeat(64),
@@ -166,14 +344,10 @@ it("keeps maximum-length codes and decimal values intact in the shared table", (
   };
   render(<GridWorkspaceView controller={controller({ items: [maximumProduct] })} />);
 
-  const table = screen.getByRole("table", { name: "网格产品" });
-  for (const exactValue of [
-    "A".repeat(64),
-    "12,345,678,901,234,567,890.1234567890",
-    "99,999,999,999,999,999,999.9999999999",
-  ]) {
-    expect(within(table).getByText(exactValue, { exact: true })).toBeVisible();
-  }
+  const roster = screen.getByRole("listbox", { name: "产品列表" });
+  expect(within(roster).getByText("A".repeat(64), { exact: true })).toBeVisible();
+  expect(roster).toHaveTextContent("12,345,678,901,234,567,890.1234567890");
+  expect(roster).toHaveTextContent("99,999,999,999,999,999,999.9999999999");
 });
 
 it("renders initial loading and initial failure states with retry", async () => {
@@ -201,8 +375,8 @@ it("keeps existing rows visible when refresh fails and exposes a retry", async (
   const value = controller({ initialError: "加载产品失败" });
   render(<GridWorkspaceView controller={value} />);
 
-  const table = screen.getByRole("table", { name: "网格产品" });
-  expect(within(table).getByText("黄金ETF网格")).toBeInTheDocument();
+  const roster = screen.getByRole("listbox", { name: "产品列表" });
+  expect(within(roster).getByText("黄金ETF网格")).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("加载产品失败");
   await userEvent.click(screen.getByRole("button", { name: "重试刷新" }));
   expect(value.refresh).toHaveBeenCalledTimes(1);
@@ -212,7 +386,8 @@ it("shows a centered live refresh status and disables duplicate refresh", async 
   const value = controller({ initialLoading: true, refreshing: true });
   render(<GridWorkspaceView controller={value} />);
 
-  expect(screen.getByText("黄金ETF网格")).toBeInTheDocument();
+  const roster = screen.getByRole("listbox", { name: "产品列表" });
+  expect(within(roster).getByText("黄金ETF网格")).toBeInTheDocument();
   expect(screen.getByRole("status", { name: "正在刷新…" })).toBeInTheDocument();
   const refresh = screen.getByRole("button", { name: "刷新" });
   expect(refresh).toBeDisabled();
@@ -387,8 +562,8 @@ it("falls back to the product code when the product name is blank", () => {
   const unnamed = { ...product, productName: "", productCode: "510300" };
   render(<GridWorkspaceView controller={controller({ items: [unnamed] })} />);
 
-  const table = screen.getByRole("table", { name: "网格产品" });
-  expect(within(table).getAllByText("510300")).toHaveLength(2);
+  const roster = screen.getByRole("listbox", { name: "产品列表" });
+  expect(within(roster).getAllByText("510300")).toHaveLength(2);
 });
 
 it("does not start a real request when only the pure view is rendered", () => {

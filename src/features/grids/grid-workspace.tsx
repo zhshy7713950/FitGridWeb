@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type UIEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 
 import { ExportDialog } from "@/features/data-transfer/export-dialog";
 
 import { formatDecimal } from "./decimal-display";
-import { GridCaliperPreview } from "./grid-caliper-preview";
+import { getGridTrade } from "./grid-api";
+import { GridDetailPreview, type GridDetailLoader } from "./grid-detail-preview";
 import { MobileActionMenu } from "./mobile-action-menu";
 import type { GridTradeSummary } from "./types";
 import { useGridTrades, type GridTradeListController } from "./use-grid-trades";
@@ -19,43 +19,23 @@ function displayName(item: GridTradeSummary): string {
 
 const refreshFeedbackDurationMs = 500;
 
-const updatedAtFormatter = new Intl.DateTimeFormat("zh-CN", {
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "Asia/Shanghai",
-});
-
-function displayUpdatedAt(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  const parts = Object.fromEntries(
-    updatedAtFormatter
-      .formatToParts(date)
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value]),
-  );
-  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
-}
-
 export function GridWorkspace() {
   const controller = useGridTrades();
-  return <GridWorkspaceView controller={controller} />;
+  return <GridWorkspaceView controller={controller} loadDetail={getGridTrade} />;
 }
 
 export function GridWorkspaceView({
   controller,
+  loadDetail,
 }: {
   controller: GridTradeListController;
+  loadDetail?: GridDetailLoader;
 }) {
-  const router = useRouter();
   const [showRefreshOverlay, setShowRefreshOverlay] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [sideFilter, setSideFilter] = useState<"all" | "long" | "short">("all");
   const [previewId, setPreviewId] = useState<string>("");
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const refreshFeedback = useRef<Promise<void> | null>(null);
   const refreshFeedbackTimer = useRef<number | null>(null);
   const resolveRefreshDelay = useRef<(() => void) | null>(null);
@@ -95,8 +75,11 @@ export function GridWorkspaceView({
     } catch (error) {
       refreshRequest = Promise.reject(error);
     }
-    const pending = Promise.allSettled([refreshRequest, minimumDisplay]).then(() => {
+    const pending = Promise.allSettled([refreshRequest, minimumDisplay]).then(([refreshResult]) => {
       if (!mounted.current || refreshFeedback.current !== pending) return;
+      if (refreshResult.status === "fulfilled") {
+        setRefreshVersion((version) => version + 1);
+      }
       refreshFeedback.current = null;
       setShowRefreshOverlay(false);
     });
@@ -108,17 +91,6 @@ export function GridWorkspaceView({
     if (target.scrollHeight - target.scrollTop - target.clientHeight <= 240) {
       void controller.loadMore();
     }
-  }
-
-  function openProduct(event: MouseEvent<HTMLTableRowElement>, id: string) {
-    const target = event.target;
-    if (
-      target instanceof Element &&
-      target.closest("a, button, input, select, textarea, [role='button']")
-    ) {
-      return;
-    }
-    router.push(`/grids/${id}`);
   }
 
   const longCount = useMemo(
@@ -148,7 +120,9 @@ export function GridWorkspaceView({
   );
 
   const hasQuery = controller.query.trim().length > 0;
-  const emptyText = hasQuery ? "没有匹配的产品" : "还没有网格产品";
+  const emptySearchState =
+    !controller.initialLoading && !controller.initialError && !controller.items.length && hasQuery;
+  const showBench = controller.items.length > 0 || hasQuery;
 
   return (
     <section className={styles.workspace} aria-labelledby="grid-title">
@@ -249,234 +223,190 @@ export function GridWorkspaceView({
         </div>
       ) : null}
 
-      {controller.initialLoading && !controller.items.length ? (
+      {controller.initialLoading && !controller.items.length && !hasQuery ? (
         <div role="status" className={styles.loading}>
           正在加载产品…
         </div>
       ) : null}
 
-      {!controller.initialLoading && !controller.initialError && !controller.items.length ? (
-        hasQuery ? (
-          <div className={styles.empty} role="region" aria-label="搜索结果空状态">
-            <p>{emptyText}</p>
-            <div className={styles.emptyActions}>
-              <button type="button" onClick={controller.clearQuery}>
-                清除搜索
-              </button>
-            </div>
+      {!controller.initialLoading &&
+      !controller.initialError &&
+      !controller.items.length &&
+      !hasQuery ? (
+        <div className={styles.empty} role="region" aria-label="账号产品空状态">
+          <p>还没有网格产品</p>
+          <div className={`${styles.emptyActions} ${styles.accountEmptyActions}`}>
+            <Link className={styles.primaryAction} href="/grids/new">
+              新建产品
+            </Link>
+            <Link href="/grids/import">导入数据</Link>
+            <button type="button" onClick={() => setExportOpen(true)}>
+              数据备份
+            </button>
           </div>
-        ) : (
-          <div className={styles.empty} role="region" aria-label="账号产品空状态">
-            <p>{emptyText}</p>
-            <div className={`${styles.emptyActions} ${styles.accountEmptyActions}`}>
-              <Link className={styles.primaryAction} href="/grids/new">
-                新建产品
-              </Link>
-              <Link href="/grids/import">导入数据</Link>
-              <button type="button" onClick={() => setExportOpen(true)}>
-                数据备份
-              </button>
-            </div>
-          </div>
-        )
+        </div>
       ) : null}
 
-      {controller.items.length ? (
-        <>
-          {filteredItems.length > 0 && activePreviewItem ? (
-            <GridCaliperPreview
-              items={filteredItems}
-              selectedId={activePreviewItem.id}
-              onSelectProduct={setPreviewId}
-            />
-          ) : null}
-
-          <div className={styles.tableCard}>
-            <div className={styles.tableToolbar}>
-              <div className={styles.segmented} role="group" aria-label="方向筛选">
-                <button
-                  type="button"
-                  aria-pressed={sideFilter === "all"}
-                  onClick={() => setSideFilter("all")}
-                >
-                  全部 ({controller.items.length})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={sideFilter === "long"}
-                  onClick={() => setSideFilter("long")}
-                >
-                  做多 ({longCount})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={sideFilter === "short"}
-                  onClick={() => setSideFilter("short")}
-                >
-                  做空 ({shortCount})
-                </button>
+      {showBench ? (
+        <div className={styles.previewShell}>
+          <div className={styles.benchGrid}>
+            <aside className={styles.rosterCol}>
+              <div className={styles.rosterHeader}>
+                <span>产品列表</span>
+                <small>{filteredItems.length} 项</small>
               </div>
 
-              <div className={styles.searchWrap}>
-                <label htmlFor="grid-search" className={styles.srOnly}>
-                  搜索产品名称或代码
-                </label>
-                <div className={styles.searchBox}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-3.5-3.5" />
-                  </svg>
-                  <input
-                    id="grid-search"
-                    type="search"
-                    placeholder="搜索产品名称或代码..."
-                    value={controller.query}
-                    onChange={(event) => controller.setQuery(event.target.value)}
-                  />
+              <div className={styles.rosterToolbar}>
+                <div className={styles.searchWrap}>
+                  <label htmlFor="grid-search" className={styles.srOnly}>
+                    搜索产品名称或代码
+                  </label>
+                  <div className={styles.searchBox}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5" />
+                    </svg>
+                    <input
+                      id="grid-search"
+                      type="search"
+                      placeholder="搜索产品名称或代码..."
+                      value={controller.query}
+                      onChange={(event) => controller.setQuery(event.target.value)}
+                    />
+                  </div>
+                  {hasQuery && !emptySearchState ? (
+                    <button
+                      type="button"
+                      className={styles.clearBtn}
+                      onClick={controller.clearQuery}
+                    >
+                      清除搜索
+                    </button>
+                  ) : null}
                 </div>
-                {hasQuery ? (
-                  <button type="button" className={styles.clearBtn} onClick={controller.clearQuery}>
-                    清除搜索
-                  </button>
-                ) : null}
-              </div>
-            </div>
 
-            {filteredItems.length ? (
-              <div
-                className={styles.listViewport}
-                role="region"
-                aria-label="网格产品列表"
-                onScroll={nearBottom}
-              >
-                <table className={styles.productTable} aria-label="网格产品">
-                  <caption className={styles.srOnly}>当前账号的网格产品</caption>
-                  <colgroup>
-                    <col className={styles.productNameColumn} />
-                    <col className={styles.productCodeColumn} />
-                    <col className={styles.sideColumn} />
-                    <col className={styles.priceColumn} />
-                    <col className={styles.shareColumn} />
-                    <col className={styles.updatedColumn} />
-                    <col className={styles.quickColumn} />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th scope="col">产品名称</th>
-                      <th scope="col">产品代码</th>
-                      <th scope="col">方向</th>
-                      <th scope="col">最高价</th>
-                      <th scope="col">每份金额</th>
-                      <th scope="col">更新时间</th>
-                      <th scope="col">快捷分析</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <div className={styles.segmented} role="group" aria-label="方向筛选">
+                  <button
+                    type="button"
+                    aria-pressed={sideFilter === "all"}
+                    onClick={() => setSideFilter("all")}
+                  >
+                    全部 ({controller.items.length})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={sideFilter === "long"}
+                    onClick={() => setSideFilter("long")}
+                  >
+                    做多 ({longCount})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={sideFilter === "short"}
+                    onClick={() => setSideFilter("short")}
+                  >
+                    做空 ({shortCount})
+                  </button>
+                </div>
+              </div>
+
+              {controller.initialLoading && !controller.items.length ? (
+                <div role="status" className={styles.rosterStatus}>
+                  正在加载产品…
+                </div>
+              ) : emptySearchState ? (
+                <div className={styles.rosterEmpty} role="region" aria-label="搜索结果空状态">
+                  <p>没有匹配的产品</p>
+                  <div className={styles.emptyActions}>
+                    <button type="button" onClick={controller.clearQuery}>
+                      清除搜索
+                    </button>
+                  </div>
+                </div>
+              ) : !controller.items.length ? null : !filteredItems.length ? (
+                <div className={styles.rosterEmpty}>
+                  <p>当前方向筛选下没有匹配策略</p>
+                  <div className={styles.emptyActions}>
+                    <button type="button" onClick={() => setSideFilter("all")}>
+                      显示全部
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={styles.rosterList}
+                  role="region"
+                  aria-label="网格产品列表"
+                  onScroll={nearBottom}
+                >
+                  <div role="listbox" aria-label="产品列表">
                     {filteredItems.map((item) => {
-                      const isPreviewed = activePreviewItem?.id === item.id;
+                      const isSelected = activePreviewItem?.id === item.id;
                       return (
-                        <tr
+                        <button
                           key={item.id}
-                          className={isPreviewed ? styles.previewRow : undefined}
-                          onClick={(event) => openProduct(event, item.id)}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          data-product-code={item.productCode}
+                          className={styles.rosterItem}
+                          onClick={() => setPreviewId(item.id)}
                         >
-                          <td className={styles.productName}>
-                            <Link href={`/grids/${item.id}`}>{displayName(item)}</Link>
-                          </td>
-                          <td className={styles.numeric} data-label="产品代码">
-                            {item.productCode}
-                          </td>
-                          <td className={styles.sideCell}>
-                            <span className={item.isShort ? styles.short : styles.long}>
+                          <span className={styles.rosterTop}>
+                            <span className={styles.rosterName}>{displayName(item)}</span>
+                            <span
+                              className={`${item.isShort ? styles.short : styles.long} ${styles.rosterDir}`}
+                            >
                               {item.isShort ? "做空" : "做多"}
                             </span>
-                          </td>
-                          <td className={styles.numeric} data-label="最高价">
+                          </span>
+                          <span className={styles.rosterSub}>
+                            <span className={styles.rosterCode}>{item.productCode}</span>
+                            {" · 最高 "}
                             {formatDecimal(item.maxPrice)}
-                          </td>
-                          <td className={styles.numeric} data-label="每份金额">
+                            {" · 每份 ¥"}
                             {formatDecimal(item.perShare)}
-                          </td>
-                          <td
-                            className={`${styles.numeric} ${styles.updatedCell}`}
-                            data-label="更新时间"
-                          >
-                            <time dateTime={item.updatedAt}>{displayUpdatedAt(item.updatedAt)}</time>
-                          </td>
-                          <td
-                            className={styles.quickCell}
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <div className={styles.quickActions}>
-                              <button
-                                type="button"
-                                className={`${styles.quickBtn} ${
-                                  isPreviewed ? styles.quickBtnActive : ""
-                                }`}
-                                aria-label={`预览 ${displayName(item)} 标尺`}
-                                aria-pressed={isPreviewed}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setPreviewId(item.id);
-                                }}
-                              >
-                                标尺
-                              </button>
-                              <Link
-                                className={styles.quickBtn}
-                                href={`/grids/${item.id}/valuation`}
-                              >
-                                估值
-                              </Link>
-                              <Link
-                                className={styles.quickBtn}
-                                href={`/price-alerts/new?code=${encodeURIComponent(item.productCode)}`}
-                              >
-                                设提醒
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
+                          </span>
+                        </button>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className={styles.empty}>
-                <p>当前方向筛选下没有匹配策略</p>
-                <div className={styles.emptyActions}>
-                  <button type="button" onClick={() => setSideFilter("all")}>
-                    显示全部
-                  </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </>
-      ) : null}
+              )}
 
-      <div className={styles.pagination} aria-live="polite">
-        {controller.pageError ? (
-          <>
-            <span>{controller.pageError}</span>
-            <button type="button" onClick={() => void controller.retryPage()}>
-              重试加载更多
-            </button>
-          </>
-        ) : controller.nextCursor ? (
-          <button
-            type="button"
-            aria-disabled={controller.pageLoading}
-            aria-busy={controller.pageLoading}
-            onClick={() => {
-              if (!controller.pageLoading) void controller.loadMore();
-            }}
-          >
-            {controller.pageLoading ? "正在加载…" : "加载更多"}
-          </button>
-        ) : null}
-      </div>
+              {controller.pageError || controller.nextCursor ? (
+                <div className={styles.rosterPagination} aria-live="polite">
+                  {controller.pageError ? (
+                    <>
+                      <span role="alert">{controller.pageError}</span>
+                      <button type="button" onClick={() => void controller.retryPage()}>
+                        重试加载更多
+                      </button>
+                    </>
+                  ) : controller.nextCursor ? (
+                    <button
+                      type="button"
+                      aria-disabled={controller.pageLoading}
+                      aria-busy={controller.pageLoading}
+                      onClick={() => {
+                        if (!controller.pageLoading) void controller.loadMore();
+                      }}
+                    >
+                      {controller.pageLoading ? "正在加载…" : "加载更多"}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </aside>
+
+            <GridDetailPreview
+              item={activePreviewItem}
+              loadDetail={loadDetail}
+              refreshVersion={refreshVersion}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
     </section>

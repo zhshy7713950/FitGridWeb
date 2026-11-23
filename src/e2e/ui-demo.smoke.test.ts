@@ -535,7 +535,11 @@ describe.sequential("database-free UI demo", () => {
       page.waitForURL(`${baseUrl}/grids`),
       page.getByRole("button", { name: "登录工作台" }).click(),
     ]);
-    await expect.poll(() => page.locator("tbody tr").count()).toBe(20);
+    const rosterOptions = page.getByRole("listbox", { name: "产品列表" }).getByRole("option");
+    await expect.poll(() => rosterOptions.count()).toBe(20);
+    expect(await page.getByRole("table", { name: "网格产品" }).count()).toBe(0);
+    expect(await page.getByRole("button", { name: /游标卡尺/ }).count()).toBe(0);
+    await expect.poll(() => page.getByRole("table", { name: "网格明细" }).isVisible()).toBe(true);
     const mobileMenuTrigger = page.getByRole("button", { name: "更多操作" });
     expect(await mobileMenuTrigger.isVisible()).toBe(true);
     expect(await page.getByRole("button", { name: "刷新" }).isVisible()).toBe(false);
@@ -547,9 +551,9 @@ describe.sequential("database-free UI demo", () => {
     expectExactlyOneBasePrefix(expectedImportHref);
     await page.keyboard.press("Escape");
     await expect.poll(() => mobileMenu.count()).toBe(0);
-    const mobileProductFontSize = await page.locator('tbody td[data-label="产品代码"]').first()
+    const mobileBuyFontSize = await page.locator('tbody td[data-label="买入价"]').first()
       .evaluate((element) => window.getComputedStyle(element).fontSize);
-    expect(mobileProductFontSize).toBe("12px");
+    expect(mobileBuyFontSize).toBe("12px");
     expect(await page.locator("thead th:visible").count()).toBe(0);
     const exportPaths: string[] = [];
     await page.route("**/api/v1/grid-trades/export?format=*", async (route) => {
@@ -590,22 +594,21 @@ describe.sequential("database-free UI demo", () => {
 
     await expectMobileNavigation(page);
     await expectNoHorizontalOverflow(page);
-    const rows = page.locator("tbody tr");
-    await expect.poll(() => rows.count()).toBe(20);
+    await expect.poll(() => rosterOptions.count()).toBe(20);
     await page.getByRole("searchbox", { name: "搜索产品名称或代码" }).fill("518880");
-    await expect.poll(() => rows.count()).toBe(1);
+    await expect.poll(() => rosterOptions.count()).toBe(1);
     await expect(page.getByRole("link", { name: "黄金 ETF", exact: true }).count()).resolves.toBe(1);
     await page.getByRole("button", { name: "清除搜索" }).click();
-    await expect.poll(() => rows.count()).toBe(20);
+    await expect.poll(() => rosterOptions.count()).toBe(20);
     await page.getByRole("button", { name: "加载更多" }).click();
-    await expect.poll(() => rows.count()).toBe(24);
+    await expect.poll(() => rosterOptions.count()).toBe(24);
 
     await mobileMenuTrigger.click();
     mobileMenu = page.getByRole("group", { name: "更多操作菜单" });
     await mobileMenu.getByRole("button", { name: "刷新" }).click();
     await expect.poll(() => page.getByRole("status", { name: "正在刷新…" }).count()).toBe(1);
     await expect.poll(() => page.getByRole("status", { name: "正在刷新…" }).count()).toBe(0);
-    await page.locator("tbody tr").filter({ hasText: "518880" }).first().click();
+    await page.getByRole("link", { name: "黄金 ETF", exact: true }).click();
     await page.waitForURL(`${baseUrl}/grids/demo-grid-01`);
     const detailMenuTrigger = page.getByRole("button", { name: "更多操作" });
     await expect.poll(() => detailMenuTrigger.isVisible()).toBe(true);
@@ -683,19 +686,31 @@ describe.sequential("database-free UI demo", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect.poll(() => page.locator("tbody tr").count()).toBe(20);
+    await expect.poll(() => rosterOptions.count()).toBe(20);
     expect(await page.getByRole("button", { name: "更多操作" }).isVisible()).toBe(false);
     expect(await page.getByRole("button", { name: "刷新" }).isVisible()).toBe(true);
-    expect(await page.getByRole("table", { name: "网格产品" }).isVisible()).toBe(true);
+    expect(await page.getByRole("table", { name: "网格产品" }).count()).toBe(0);
+    expect(await page.getByRole("button", { name: /游标卡尺/ }).count()).toBe(0);
+    await expect.poll(() => page.getByRole("table", { name: "网格明细" }).isVisible()).toBe(true);
     expect(await page.locator("thead th:visible").allTextContents()).toEqual([
-      "产品名称",
-      "产品代码",
-      "方向",
-      "最高价",
-      "每份金额",
-      "更新时间",
-      "快捷分析",
+      "序号",
+      "种类",
+      "档位",
+      "买入价",
+      "买入量",
+      "卖出价",
+      "卖出量",
     ]);
+    await page.locator("tbody tr").nth(1).click();
+    const readout = page.getByRole("region", { name: "选中档位买卖信息" });
+    await expect.poll(() => readout.textContent()).toContain("第 2 档");
+    const readoutBuyColor = await readout.locator('[data-trade-side="buy"] strong').first().evaluate(
+      (element) => window.getComputedStyle(element).color,
+    );
+    const readoutSellColor = await readout.locator('[data-trade-side="sell"] strong').first().evaluate(
+      (element) => window.getComputedStyle(element).color,
+    );
+    expect(readoutBuyColor).not.toBe(readoutSellColor);
     const directionBadge = page.getByText("做多", { exact: true }).first();
     expect(await directionBadge.isVisible()).toBe(true);
     const directionFontSize = await directionBadge.evaluate(
