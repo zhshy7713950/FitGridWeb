@@ -12,10 +12,10 @@
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   cursor: pointer;
 }
 
@@ -26,8 +26,9 @@
 }
 
 .trigger[aria-expanded="true"] {
-  border-color: var(--action-text);
+  border-color: var(--action);
   background: var(--action-tint);
+  color: var(--action-text);
 }
 
 .panel {
@@ -36,11 +37,10 @@
   right: 0;
   width: 184px;
   overflow: hidden;
-  padding: 5px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 4px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
 }
 
 .panel > button,
@@ -52,11 +52,11 @@
   justify-content: flex-start;
   padding: 0 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 2px);
   color: var(--text);
   background: transparent;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -66,11 +66,11 @@
 .panel > a:hover,
 .panel > button:focus-visible,
 .panel > a:focus-visible {
-  background: var(--bg-hover);
+  background: var(--surface-active, var(--bg-hover));
 }
 
 .panel > [data-danger="true"] {
-  color: var(--rose);
+  color: var(--negative, var(--rose));
 }
 
 .panel > button:disabled {

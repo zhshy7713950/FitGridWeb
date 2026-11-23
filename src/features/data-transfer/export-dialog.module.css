@@ -15,7 +15,6 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
-  backdrop-filter: blur(2px);
   cursor: default;
 }
 
@@ -24,21 +23,22 @@
   width: min(100%, 540px);
   max-height: calc(100dvh - 36px);
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-top: 2px solid var(--action);
+  border-radius: 2px;
   color: var(--text);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .header {
-  min-height: 58px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
   background: var(--surface-raised);
 }
 
@@ -58,8 +58,8 @@
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
   background: var(--surface);
   cursor: pointer;
@@ -69,8 +69,8 @@
 }
 
 .header button:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
 }
 
 .header button:disabled,
@@ -83,7 +83,7 @@
 .intro {
   margin: 0;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.6;
@@ -102,7 +102,12 @@
   align-items: center;
   gap: 16px;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
+  transition: background var(--transition);
+}
+
+.formatRow:hover {
+  background: var(--surface-raised);
 }
 
 .formatRow:last-child {
@@ -112,7 +117,7 @@
 .formatRow h3 {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -132,6 +137,7 @@
 
 .formatRow button:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .feedback {
@@ -141,17 +147,18 @@
   gap: 9px;
   margin: 0;
   padding: 10px 18px;
-  border-top: 1px solid var(--border);
-  color: var(--text);
+  border-top: 1px solid var(--action);
+  color: var(--action-text);
   background: var(--action-tint);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .spinner {
   width: 15px;
   height: 15px;
   flex: 0 0 auto;
-  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--border));
+  border: 2px solid color-mix(in srgb, var(--action) 25%, var(--line, var(--border)));
   border-top-color: var(--action-text);
   border-radius: 50%;
   animation: export-spin 0.7s linear infinite;
@@ -165,7 +172,8 @@
   margin: 12px 18px 16px;
   padding: 10px 12px;
   border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--rose);
+  border-radius: 2px;
   color: var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
@@ -193,7 +201,7 @@
   .dialog {
     width: 100%;
     max-height: 85dvh;
-    border-radius: 18px 18px 0 0;
+    border-radius: 2px 2px 0 0;
   }
 
   .formatRow {

@@ -771,14 +771,15 @@ export function DataVault({
 
   return (
     <section className={styles.dataVault} aria-labelledby="data-vault-title">
-      <header className={styles.vaultHeading}>
-        <div>
-          <h2 id="data-vault-title">数据保险库</h2>
-        </div>
-        <p>创建可迁移的加密快照，或用已验证快照替换整座服务器数据库。</p>
-      </header>
+      <div className={styles.vaultPanel}>
+        <header className={styles.vaultHeading}>
+          <div>
+            <h2 id="data-vault-title">数据保险库</h2>
+          </div>
+          <p>创建可迁移的加密快照，或用已验证快照替换整座服务器数据库。</p>
+        </header>
 
-      <div className={styles.vaultControls}>
+        <div className={styles.vaultControls}>
         <section className={styles.vaultControl} aria-labelledby="backup-control-title">
           <h3 id="backup-control-title">创建与保管</h3>
           <p>快照覆盖账号、会话、邀请、产品、策略与数据库结构。</p>
@@ -841,6 +842,7 @@ export function DataVault({
             </button>
           </form>
         </section>
+        </div>
       </div>
 
       {preview ? (
@@ -899,25 +901,33 @@ export function DataVault({
         </header>
         {historyError ? <ErrorNotice error={historyError} /> : null}
         {backups.length ? (
-          <ol aria-label="历史备份">
-            {backups.map((backup) => {
-              const timestamp = formatTimestamp(backup.createdAt);
-              return (
-                <li key={backup.id}>
-                  <time dateTime={backup.createdAt}>{timestamp}</time>
-                  <span>{formatIecSize(backup.size)}</span>
-                  <code title={backup.sha256}>{backup.sha256.slice(0, 12)}…</code>
-                  <button
-                    type="button"
-                    aria-label={`下载备份 ${timestamp}`}
-                    onClick={() => void downloadBackup(backup)}
-                  >
-                    下载
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <div className={styles.ledgerTableFrame}>
+            <div className={styles.ledgerColumns} aria-hidden="true">
+              <span>创建时间</span>
+              <span className={styles.colRight}>体积</span>
+              <span>SHA-256 摘要</span>
+              <span className={styles.colRight}>操作</span>
+            </div>
+            <ol aria-label="历史备份">
+              {backups.map((backup) => {
+                const timestamp = formatTimestamp(backup.createdAt);
+                return (
+                  <li key={backup.id}>
+                    <time dateTime={backup.createdAt}>{timestamp}</time>
+                    <span>{formatIecSize(backup.size)}</span>
+                    <code title={backup.sha256}>{backup.sha256.slice(0, 12)}…</code>
+                    <button
+                      type="button"
+                      aria-label={`下载备份 ${timestamp}`}
+                      onClick={() => void downloadBackup(backup)}
+                    >
+                      下载
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         ) : (
           <p className={styles.vaultEmpty}>还没有可下载的完整备份。</p>
         )}

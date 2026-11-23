@@ -2,7 +2,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .settingsHeader {
@@ -11,6 +11,10 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
 }
 
 .settingsTitleRow {
@@ -18,44 +22,52 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .settingsTitleRow h1 {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
+  color: var(--text);
 }
 
 .settingsTabs {
   display: inline-flex;
-  padding: 2px;
-  border-radius: 7px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  gap: 2px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--canvas);
+  overflow: hidden;
 }
 
 .settingsTabs a {
-  padding: 5px 12px;
-  border-radius: 5px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  border-right: 1px solid var(--line, var(--border));
   font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-secondary);
   text-decoration: none;
   white-space: nowrap;
-  transition: all var(--transition);
+  transition: background var(--transition), color var(--transition);
+}
+
+.settingsTabs a:last-child {
+  border-right: 0;
 }
 
 .settingsTabs a:hover {
   color: var(--text);
+  background: var(--surface-raised);
 }
 
 .settingsTabs a[aria-current="page"] {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
 }
 
 .securityState {
@@ -63,32 +75,32 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
   padding: 4px 10px;
-  border-radius: 99px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line, var(--border));
   white-space: nowrap;
 }
 
 .signal {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--emerald);
+  background: var(--positive, var(--emerald));
   flex-shrink: 0;
 }
 
 .settingsCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: 20px 22px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 640px;
+  width: min(100%, 760px);
+  overflow: hidden;
 }
 
 .cardHead {
@@ -96,42 +108,52 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .cardHead h2 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
+  color: var(--text);
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 4px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
   color: var(--text-secondary);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
   white-space: nowrap;
 }
 
 .policyStrip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--line, var(--border));
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+}
+
+.policyStrip > div {
+  padding: 10px 20px;
+  border-right: 1px solid var(--line, var(--border));
+}
+
+.policyStrip > div:last-child {
+  border-right: 0;
 }
 
 .policyStrip div span {
   display: block;
   font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 3px;
 }
@@ -139,7 +161,8 @@
 .policyStrip div strong {
   font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .policyAmber {
@@ -150,31 +173,33 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 18px 20px 20px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .fieldLabel {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .field input {
   width: 100%;
   min-width: 0;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface-raised);
+  background: var(--canvas);
   font-family: var(--font-mono);
   font-size: 13px;
+  transition: border-color var(--transition), background var(--transition);
 }
 
 .field input:focus {
@@ -189,9 +214,9 @@
 
 .pwdMeter {
   height: 4px;
-  border-radius: 99px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--canvas);
+  border: 1px solid var(--line, var(--border));
   overflow: hidden;
 }
 
@@ -203,7 +228,7 @@
 
 .fieldError,
 .hint {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -219,25 +244,26 @@
 .publicError {
   margin: 0;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   border: 1px solid var(--rose-border);
+  border-left: 3px solid var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
   line-height: 1.55;
 }
 
 .submit {
-  height: 36px;
+  min-height: 38px;
   padding: 0 16px;
   align-self: flex-start;
   border: 1px solid var(--action);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   background: var(--action);
   color: var(--on-action);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 
 .submit:hover:not(:disabled) {
@@ -251,24 +277,26 @@
 }
 
 .success {
-  padding: 18px;
-  border-radius: var(--radius-sm);
+  margin: 18px 20px 20px;
+  padding: 16px;
+  border-radius: 2px;
   background: var(--emerald-bg);
   border: 1px solid var(--emerald-border);
+  border-left: 3px solid var(--emerald);
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
 
 .successIcon {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 2px;
   background: var(--emerald);
-  color: #ffffff;
+  color: var(--on-positive, #ffffff);
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -276,6 +304,7 @@
 .success h3 {
   margin: 0 0 4px;
   font-size: 14px;
+  color: var(--text);
 }
 
 .success p {
@@ -286,15 +315,42 @@
 }
 
 @media (max-width: 767px) {
+  .settingsHeader {
+    padding: 12px 14px;
+  }
+
   .settingsCard {
-    padding: 16px 14px;
+    width: 100%;
+  }
+
+  .cardHead {
+    padding: 12px 14px;
   }
 
   .policyStrip {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .policyStrip > div {
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line, var(--border));
+  }
+
+  .policyStrip > div:last-child {
+    border-bottom: 0;
+  }
+
+  .form {
+    padding: 14px;
+  }
+
+  .success {
+    margin: 14px;
+  }
+
   .submit {
     width: 100%;
+    min-height: 42px;
   }
 }

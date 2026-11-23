@@ -21,7 +21,8 @@ export function ThemeToggle({ floating = false }: { floating?: boolean }) {
           aria-pressed={theme === option.value}
           onClick={() => setTheme(option.value)}
         >
-          {option.label}
+          <span className={styles.swatch} data-swatch={option.value} aria-hidden="true" />
+          <span>{option.label}</span>
         </button>
       ))}
     </div>

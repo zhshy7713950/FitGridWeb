@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type UIEvent } f
 import { ExportDialog } from "@/features/data-transfer/export-dialog";
 
 import { formatDecimal } from "./decimal-display";
+import { GridCaliperPreview } from "./grid-caliper-preview";
 import { MobileActionMenu } from "./mobile-action-menu";
 import type { GridTradeSummary } from "./types";
 import { useGridTrades, type GridTradeListController } from "./use-grid-trades";
@@ -54,6 +55,7 @@ export function GridWorkspaceView({
   const [showRefreshOverlay, setShowRefreshOverlay] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [sideFilter, setSideFilter] = useState<"all" | "long" | "short">("all");
+  const [previewId, setPreviewId] = useState<string>("");
   const refreshFeedback = useRef<Promise<void> | null>(null);
   const refreshFeedbackTimer = useRef<number | null>(null);
   const resolveRefreshDelay = useRef<(() => void) | null>(null);
@@ -140,6 +142,11 @@ export function GridWorkspaceView({
     );
   }, [controller.items, sideFilter]);
 
+  const activePreviewItem = useMemo(
+    () => filteredItems.find((item) => item.id === previewId) ?? filteredItems[0] ?? null,
+    [filteredItems, previewId],
+  );
+
   const hasQuery = controller.query.trim().length > 0;
   const emptyText = hasQuery ? "没有匹配的产品" : "还没有网格产品";
 
@@ -209,7 +216,9 @@ export function GridWorkspaceView({
         <div className={styles.kpiCard}>
           <span>当前筛选</span>
           <strong>{filteredItems.length} 项</strong>
-          <small>{sideFilter === "all" ? "全部策略" : sideFilter === "long" ? "仅看做多" : "仅看做空"}</small>
+          <small>
+            {sideFilter === "all" ? "全部策略" : sideFilter === "long" ? "仅看做多" : "仅看做空"}
+          </small>
         </div>
       </section>
 
@@ -273,138 +282,178 @@ export function GridWorkspaceView({
       ) : null}
 
       {controller.items.length ? (
-        <div className={styles.tableCard}>
-          <div className={styles.tableToolbar}>
-            <div className={styles.segmented} role="group" aria-label="方向筛选">
-              <button
-                type="button"
-                aria-pressed={sideFilter === "all"}
-                onClick={() => setSideFilter("all")}
-              >
-                全部 ({controller.items.length})
-              </button>
-              <button
-                type="button"
-                aria-pressed={sideFilter === "long"}
-                onClick={() => setSideFilter("long")}
-              >
-                做多 ({longCount})
-              </button>
-              <button
-                type="button"
-                aria-pressed={sideFilter === "short"}
-                onClick={() => setSideFilter("short")}
-              >
-                做空 ({shortCount})
-              </button>
-            </div>
+        <>
+          {filteredItems.length > 0 && activePreviewItem ? (
+            <GridCaliperPreview
+              items={filteredItems}
+              selectedId={activePreviewItem.id}
+              onSelectProduct={setPreviewId}
+            />
+          ) : null}
 
-            <div className={styles.searchWrap}>
-              <label htmlFor="grid-search" className={styles.srOnly}>
-                搜索产品名称或代码
-              </label>
-              <div className={styles.searchBox}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  id="grid-search"
-                  type="search"
-                  placeholder="搜索产品名称或代码..."
-                  value={controller.query}
-                  onChange={(event) => controller.setQuery(event.target.value)}
-                />
-              </div>
-              {hasQuery ? (
-                <button type="button" className={styles.clearBtn} onClick={controller.clearQuery}>
-                  清除搜索
+          <div className={styles.tableCard}>
+            <div className={styles.tableToolbar}>
+              <div className={styles.segmented} role="group" aria-label="方向筛选">
+                <button
+                  type="button"
+                  aria-pressed={sideFilter === "all"}
+                  onClick={() => setSideFilter("all")}
+                >
+                  全部 ({controller.items.length})
                 </button>
-              ) : null}
-            </div>
-          </div>
+                <button
+                  type="button"
+                  aria-pressed={sideFilter === "long"}
+                  onClick={() => setSideFilter("long")}
+                >
+                  做多 ({longCount})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={sideFilter === "short"}
+                  onClick={() => setSideFilter("short")}
+                >
+                  做空 ({shortCount})
+                </button>
+              </div>
 
-          {filteredItems.length ? (
-            <div
-              className={styles.listViewport}
-              role="region"
-              aria-label="网格产品列表"
-              onScroll={nearBottom}
-            >
-              <table className={styles.productTable} aria-label="网格产品">
-                <caption className={styles.srOnly}>当前账号的网格产品</caption>
-                <colgroup>
-                  <col className={styles.productNameColumn} />
-                  <col className={styles.productCodeColumn} />
-                  <col className={styles.sideColumn} />
-                  <col className={styles.priceColumn} />
-                  <col className={styles.shareColumn} />
-                  <col className={styles.updatedColumn} />
-                  <col className={styles.quickColumn} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">产品名称</th>
-                    <th scope="col">产品代码</th>
-                    <th scope="col">方向</th>
-                    <th scope="col">最高价</th>
-                    <th scope="col">每份金额</th>
-                    <th scope="col">更新时间</th>
-                    <th scope="col">快捷分析</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredItems.map((item) => (
-                    <tr key={item.id} onClick={(event) => openProduct(event, item.id)}>
-                      <td className={styles.productName}>
-                        <Link href={`/grids/${item.id}`}>{displayName(item)}</Link>
-                      </td>
-                      <td className={styles.numeric} data-label="产品代码">
-                        {item.productCode}
-                      </td>
-                      <td className={styles.sideCell}>
-                        <span className={item.isShort ? styles.short : styles.long}>
-                          {item.isShort ? "做空" : "做多"}
-                        </span>
-                      </td>
-                      <td className={styles.numeric} data-label="最高价">
-                        {formatDecimal(item.maxPrice)}
-                      </td>
-                      <td className={styles.numeric} data-label="每份金额">
-                        {formatDecimal(item.perShare)}
-                      </td>
-                      <td className={`${styles.numeric} ${styles.updatedCell}`} data-label="更新时间">
-                        <time dateTime={item.updatedAt}>{displayUpdatedAt(item.updatedAt)}</time>
-                      </td>
-                      <td className={styles.quickCell} onClick={(event) => event.stopPropagation()}>
-                        <div className={styles.quickActions}>
-                          <Link className={styles.quickBtn} href={`/grids/${item.id}/valuation`}>
-                            估值
-                          </Link>
-                          <Link
-                            className={styles.quickBtn}
-                            href={`/price-alerts/new?code=${encodeURIComponent(item.productCode)}`}
-                          >
-                            设提醒
-                          </Link>
-                        </div>
-                      </td>
+              <div className={styles.searchWrap}>
+                <label htmlFor="grid-search" className={styles.srOnly}>
+                  搜索产品名称或代码
+                </label>
+                <div className={styles.searchBox}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    id="grid-search"
+                    type="search"
+                    placeholder="搜索产品名称或代码..."
+                    value={controller.query}
+                    onChange={(event) => controller.setQuery(event.target.value)}
+                  />
+                </div>
+                {hasQuery ? (
+                  <button type="button" className={styles.clearBtn} onClick={controller.clearQuery}>
+                    清除搜索
+                  </button>
+                ) : null}
+              </div>
+            </div>
+
+            {filteredItems.length ? (
+              <div
+                className={styles.listViewport}
+                role="region"
+                aria-label="网格产品列表"
+                onScroll={nearBottom}
+              >
+                <table className={styles.productTable} aria-label="网格产品">
+                  <caption className={styles.srOnly}>当前账号的网格产品</caption>
+                  <colgroup>
+                    <col className={styles.productNameColumn} />
+                    <col className={styles.productCodeColumn} />
+                    <col className={styles.sideColumn} />
+                    <col className={styles.priceColumn} />
+                    <col className={styles.shareColumn} />
+                    <col className={styles.updatedColumn} />
+                    <col className={styles.quickColumn} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">产品名称</th>
+                      <th scope="col">产品代码</th>
+                      <th scope="col">方向</th>
+                      <th scope="col">最高价</th>
+                      <th scope="col">每份金额</th>
+                      <th scope="col">更新时间</th>
+                      <th scope="col">快捷分析</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className={styles.empty}>
-              <p>当前方向筛选下没有匹配策略</p>
-              <div className={styles.emptyActions}>
-                <button type="button" onClick={() => setSideFilter("all")}>
-                  显示全部
-                </button>
+                  </thead>
+                  <tbody>
+                    {filteredItems.map((item) => {
+                      const isPreviewed = activePreviewItem?.id === item.id;
+                      return (
+                        <tr
+                          key={item.id}
+                          className={isPreviewed ? styles.previewRow : undefined}
+                          onClick={(event) => openProduct(event, item.id)}
+                        >
+                          <td className={styles.productName}>
+                            <Link href={`/grids/${item.id}`}>{displayName(item)}</Link>
+                          </td>
+                          <td className={styles.numeric} data-label="产品代码">
+                            {item.productCode}
+                          </td>
+                          <td className={styles.sideCell}>
+                            <span className={item.isShort ? styles.short : styles.long}>
+                              {item.isShort ? "做空" : "做多"}
+                            </span>
+                          </td>
+                          <td className={styles.numeric} data-label="最高价">
+                            {formatDecimal(item.maxPrice)}
+                          </td>
+                          <td className={styles.numeric} data-label="每份金额">
+                            {formatDecimal(item.perShare)}
+                          </td>
+                          <td
+                            className={`${styles.numeric} ${styles.updatedCell}`}
+                            data-label="更新时间"
+                          >
+                            <time dateTime={item.updatedAt}>{displayUpdatedAt(item.updatedAt)}</time>
+                          </td>
+                          <td
+                            className={styles.quickCell}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <div className={styles.quickActions}>
+                              <button
+                                type="button"
+                                className={`${styles.quickBtn} ${
+                                  isPreviewed ? styles.quickBtnActive : ""
+                                }`}
+                                aria-label={`预览 ${displayName(item)} 标尺`}
+                                aria-pressed={isPreviewed}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setPreviewId(item.id);
+                                }}
+                              >
+                                标尺
+                              </button>
+                              <Link
+                                className={styles.quickBtn}
+                                href={`/grids/${item.id}/valuation`}
+                              >
+                                估值
+                              </Link>
+                              <Link
+                                className={styles.quickBtn}
+                                href={`/price-alerts/new?code=${encodeURIComponent(item.productCode)}`}
+                              >
+                                设提醒
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          )}
-        </div>
+            ) : (
+              <div className={styles.empty}>
+                <p>当前方向筛选下没有匹配策略</p>
+                <div className={styles.emptyActions}>
+                  <button type="button" onClick={() => setSideFilter("all")}>
+                    显示全部
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       ) : null}
 
       <div className={styles.pagination} aria-live="polite">

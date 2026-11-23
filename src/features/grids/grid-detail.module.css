@@ -1,15 +1,16 @@
 .detail {
   --detail-ink: var(--surface-raised);
   --detail-surface: var(--surface);
-  --detail-line: var(--border);
+  --detail-line: var(--line, var(--border));
+  --detail-line-strong: var(--line-strong, var(--border-strong));
   --detail-text: var(--text);
   --detail-action: var(--action);
   --detail-medium-grid: var(--grid-medium);
   --detail-large-grid: var(--grid-large);
-  --detail-long: var(--emerald);
-  --detail-short: var(--rose);
-  --detail-buy: var(--rose);
-  --detail-sell: var(--emerald);
+  --detail-long: var(--positive, var(--emerald));
+  --detail-short: var(--negative, var(--rose));
+  --detail-buy: var(--negative, var(--rose));
+  --detail-sell: var(--positive, var(--emerald));
   --detail-muted: var(--text-muted);
 
   min-width: 0;
@@ -20,7 +21,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .heading {
@@ -30,22 +31,22 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 14px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  background: var(--detail-surface);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
 }
 
 .titleBlock {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .backLink {
   color: var(--detail-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -63,18 +64,19 @@
 .heading h1 {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .codePill {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-family: var(--font-num, var(--font-mono));
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--action-text);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: 1px solid var(--detail-line-strong);
   padding: 2px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm, 2px);
 }
 
 .long,
@@ -82,22 +84,22 @@
   display: inline-flex;
   align-items: center;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 2px);
   border: 1px solid transparent;
 }
 
 .long {
-  color: var(--emerald);
-  background: var(--emerald-bg);
-  border-color: var(--emerald-border);
+  color: var(--positive, var(--emerald));
+  background: var(--positive-bg, var(--emerald-bg));
+  border-color: var(--positive-border, var(--emerald-border));
 }
 
 .short {
-  color: var(--rose);
-  background: var(--rose-bg);
-  border-color: var(--rose-border);
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
+  border-color: var(--negative-border, var(--rose-border));
 }
 
 .actions {
@@ -111,50 +113,52 @@
 .actions a,
 .loadError button,
 .inspector button {
-  min-height: 32px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-text);
-  background: var(--detail-surface);
+  background: var(--surface-raised);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition, 120ms ease), border-color var(--transition, 120ms ease);
 }
 
 .actions button:hover:not(:disabled),
 .actions a:hover,
 .loadError button:hover,
 .inspector button:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--detail-muted);
 }
 
-.actions button:first-child {
+.actions .primaryAction {
   border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.actions button:first-child:hover:not(:disabled) {
+.actions .primaryAction:hover {
   background: var(--action-hover);
   border-color: var(--action-hover);
 }
 
 .actions .deleteAction {
-  color: var(--rose);
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
+  border-color: var(--negative-border, var(--rose-border));
 }
 
 .actions .deleteAction:hover:not(:disabled) {
-  background: var(--rose-bg);
-  border-color: var(--rose-border);
+  background: var(--negative-bg, var(--rose-bg));
+  border-color: var(--negative, var(--rose));
 }
 
 .actions button:disabled,
@@ -167,34 +171,34 @@
   cursor: wait;
 }
 
-/* ---------------- 5-Cell Parameter Bar ---------------- */
+/* ---------------- 5-Cell Etched Instrument Strip ---------------- */
 .instrumentStrip {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background: var(--detail-line);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .instrumentStrip div {
   min-width: 0;
-  padding: 12px 16px;
-  background: var(--surface);
+  padding: 11px 16px;
+  background: var(--surface-raised);
 }
 
 .instrumentStrip dt {
   margin-bottom: 4px;
   color: var(--detail-muted);
   font-size: 11px;
+  font-weight: 600;
 }
 
 .instrumentStrip dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -208,10 +212,10 @@
   justify-content: space-between;
   gap: 16px;
   padding: 11px 14px;
-  border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
-  color: var(--rose);
-  background: var(--rose-bg);
+  border: 1px solid var(--negative-border, var(--rose-border));
+  border-radius: var(--radius-sm, 2px);
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
   font-size: 12px;
 }
 
@@ -229,7 +233,6 @@
   display: grid;
   place-items: center;
   background: var(--overlay);
-  backdrop-filter: blur(2px);
 }
 
 .recalculateIndicator {
@@ -240,13 +243,12 @@
   min-width: 156px;
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-text);
   background: var(--detail-surface);
-  box-shadow: var(--shadow-md);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .spinner {
@@ -272,8 +274,8 @@
 .pageStatus {
   display: grid;
   place-items: center;
-  border: 1px solid var(--detail-line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-muted);
   background: var(--detail-surface);
 }
@@ -284,31 +286,30 @@
   gap: 10px;
   color: var(--detail-text);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* ---------------- Grouped Financial Plan Table ---------------- */
+/* ---------------- Grouped 13-Col Financial Plan Table ---------------- */
 .tableRegion {
   max-width: 100%;
   overflow: auto;
-  border: 1px solid var(--detail-line);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   background: var(--detail-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .financialTable {
   width: 100%;
   min-width: 1100px;
   border-collapse: collapse;
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .financialTable th,
 .financialTable td {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--detail-line);
   text-align: right;
   white-space: nowrap;
@@ -317,9 +318,14 @@
 .financialTable th {
   color: var(--detail-muted);
   background: var(--surface-raised);
+  border-bottom: 1px solid var(--detail-line-strong);
   font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.financialTable td {
+  font-size: 13px;
 }
 
 .groupHeadRow .groupHead {
@@ -328,10 +334,11 @@
   letter-spacing: 0.02em;
   color: var(--text-secondary);
   padding: 7px 10px;
+  border-bottom: 1px solid var(--detail-line);
 }
 
 .colSep {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--detail-line);
 }
 
 .financialTable th:first-child,
@@ -344,6 +351,7 @@
   background: var(--detail-surface);
 }
 
+.financialTable thead tr:first-child th:first-child,
 .financialTable thead tr:nth-child(2) th:first-child {
   z-index: 3;
   background: var(--surface-raised);
@@ -360,7 +368,7 @@
 
 .financialTable tbody tr:hover td,
 .financialTable tbody tr:focus-within td {
-  background: var(--bg-hover);
+  background: var(--surface-raised);
 }
 
 .financialTable [data-trade-side="buy"],
@@ -379,21 +387,21 @@
 }
 
 .financialTable tbody tr[data-grid-size="medium"] td {
-  background: color-mix(in srgb, var(--detail-medium-grid) 5%, var(--detail-surface));
+  background: color-mix(in srgb, var(--detail-medium-grid) 6%, var(--detail-surface));
 }
 
 .financialTable tbody tr[data-grid-size="large"] td {
-  background: color-mix(in srgb, var(--detail-large-grid) 5%, var(--detail-surface));
+  background: color-mix(in srgb, var(--detail-large-grid) 6%, var(--detail-surface));
 }
 
 .financialTable tbody tr[data-grid-size="medium"]:hover td,
 .financialTable tbody tr[data-grid-size="medium"]:focus-within td {
-  background: color-mix(in srgb, var(--detail-medium-grid) 10%, var(--detail-surface));
+  background: color-mix(in srgb, var(--detail-medium-grid) 12%, var(--detail-surface));
 }
 
 .financialTable tbody tr[data-grid-size="large"]:hover td,
 .financialTable tbody tr[data-grid-size="large"]:focus-within td {
-  background: color-mix(in srgb, var(--detail-large-grid) 10%, var(--detail-surface));
+  background: color-mix(in srgb, var(--detail-large-grid) 12%, var(--detail-surface));
 }
 
 .financialTable tbody tr.selectedRow td,
@@ -410,16 +418,17 @@
   min-width: 30px;
   min-height: 26px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 2px);
   color: var(--action-text);
   background: transparent;
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .rowButton:hover,
 .rowButton[aria-pressed="true"] {
-  border-color: var(--action-text);
+  border-color: var(--detail-action);
   color: var(--detail-text);
   background: var(--action-tint);
 }
@@ -430,32 +439,28 @@
   gap: 5px;
   font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 7px;
-  border-radius: 4px;
-}
-
-.gridType::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  border-radius: var(--radius-sm, 2px);
+  border: 1px solid transparent;
 }
 
 .gridType1 {
-  background: var(--action-tint);
-  color: var(--action-text);
+  background: var(--positive-bg, var(--emerald-bg));
+  color: var(--positive, var(--emerald));
+  border-color: var(--positive-border, var(--emerald-border));
 }
 
 .gridType2 {
-  background: var(--sky-bg);
+  background: var(--grid-medium-bg, var(--sky-bg));
   color: var(--detail-medium-grid);
+  border-color: var(--grid-medium-border, transparent);
 }
 
 .gridType3 {
-  background: var(--amber-bg);
+  background: var(--grid-large-bg, var(--amber-bg));
   color: var(--detail-large-grid);
+  border-color: var(--grid-large-border, transparent);
 }
 
 .financialTable tfoot th,
@@ -463,12 +468,12 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  border-top: 2px solid var(--border-strong);
+  border-top: 2px solid var(--detail-line-strong);
   border-bottom: 0;
   background: var(--surface-raised);
   color: var(--detail-text);
   font-weight: 700;
-  padding: 11px 12px;
+  padding: 10px 12px;
 }
 
 .financialTable tfoot th {
@@ -517,20 +522,17 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .inspector {
   position: relative;
-  width: min(460px, 100vw);
+  width: min(440px, 100vw);
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--detail-line-strong);
   background: var(--detail-surface);
-  box-shadow: var(--shadow-md);
-  animation: drawerIn 180ms cubic-bezier(0.2, 0, 0, 1);
+  animation: drawerIn 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .inspectorHandle {
@@ -542,8 +544,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--detail-line-strong);
 }
 
 .inspectorTitleWrap {
@@ -555,45 +557,47 @@
 .inspectorHeader h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .inspectorKpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 16px 22px 0;
+  gap: 1px;
+  margin: 14px 20px 0;
+  background: var(--detail-line);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
+  overflow: hidden;
 }
 
 .inspectorKpi {
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 12px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
 }
 
 .inspectorKpi span {
   display: block;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--detail-muted);
   margin-bottom: 3px;
 }
 
 .inspectorKpi strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 14px;
   font-weight: 700;
 }
 
 .inspectorProfit {
-  color: var(--emerald);
+  color: var(--positive, var(--emerald));
 }
 
 .inspectorValues {
-  flex: 1;
-  margin: 16px 22px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  flex: 0 1 auto;
+  margin: 14px 20px 0;
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   overflow: auto;
 }
 
@@ -602,8 +606,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--detail-line);
 }
 
 .inspectorValues div:last-child {
@@ -613,13 +617,14 @@
 .inspectorValues dt {
   color: var(--detail-muted);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .inspectorValues dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -627,24 +632,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  padding: 12px 22px;
-  font-family: var(--font-mono);
+  margin-top: auto;
+  padding: 12px 20px;
+  font-family: var(--font-num, var(--font-mono));
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--detail-muted);
 }
 
 .inspectorControls {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding: 14px 22px 18px;
-  border-top: 1px solid var(--border);
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--detail-line);
 }
 
 .inspectorControls button:last-child:not(:disabled) {
   border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
+  font-weight: 700;
 }
 
 /* ---------------- Delete Confirmation Modal ---------------- */
@@ -665,19 +672,17 @@
   padding: 0;
   border: 0;
   background: var(--overlay);
-  backdrop-filter: blur(4px);
 }
 
 .deleteDialog {
   position: relative;
   width: min(480px, 100%);
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--rose);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--detail-line-strong);
+  border-top: 3px solid var(--negative, var(--rose));
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-text);
   background: var(--detail-surface);
-  box-shadow: var(--shadow-md);
 }
 
 .deleteHeader {
@@ -685,14 +690,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--detail-line-strong);
 }
 
 .deleteHeader h2 {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .deleteHeader button,
@@ -702,10 +707,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-text);
-  background: var(--detail-surface);
+  background: var(--surface-raised);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -724,18 +729,18 @@
 .deleteWarning {
   margin: 0 0 14px;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--rose-border);
-  color: var(--rose);
-  background: var(--rose-bg);
+  border-radius: var(--radius-sm, 2px);
+  border: 1px solid var(--negative-border, var(--rose-border));
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
   font-size: 12px;
   line-height: 1.55;
 }
 
 .deleteIdentity {
   margin: 0 0 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   overflow: hidden;
 }
 
@@ -744,7 +749,7 @@
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 12px;
   padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--detail-line);
 }
 
 .deleteIdentity div:last-child {
@@ -761,11 +766,11 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .deleteIdentity code {
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
 }
 
 .deleteBody label {
@@ -773,26 +778,27 @@
   margin-bottom: 6px;
   color: var(--text-secondary);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .deleteBody input {
   width: 100%;
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--detail-line-strong);
+  border-radius: var(--radius-sm, 2px);
   color: var(--detail-text);
-  background: var(--surface-raised);
-  font-family: var(--font-mono);
+  background: var(--canvas);
+  font-family: var(--font-num, var(--font-mono));
 }
 
 .deleteError {
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
-  color: var(--rose);
-  background: var(--rose-bg);
+  border: 1px solid var(--negative-border, var(--rose-border));
+  border-radius: var(--radius-sm, 2px);
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
   font-size: 12px;
 }
 
@@ -807,12 +813,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding: 14px 20px 18px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--detail-line);
 }
 
 .deleteControls .confirmDelete:not(:disabled) {
-  border-color: var(--rose);
-  background: var(--rose);
+  border-color: var(--negative, var(--rose));
+  background: var(--negative, var(--rose));
   color: var(--on-negative);
 }
 
@@ -828,6 +834,10 @@
 @media (max-width: 960px) {
   .instrumentStrip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .instrumentStrip div:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -863,6 +873,14 @@
     font-size: 12px;
   }
 
+  .financialTable thead tr:nth-child(2) th {
+    font-size: 12px;
+  }
+
+  .financialTable tbody td:nth-child(3) {
+    font-size: 12px;
+  }
+
   .inspectorLayer {
     align-items: flex-end;
     justify-content: center;
@@ -873,17 +891,17 @@
     height: auto;
     max-height: 85dvh;
     border-left: 0;
-    border-top: 1px solid var(--border);
-    border-radius: 18px 18px 0 0;
-    animation: sheetUp 200ms cubic-bezier(0.2, 0, 0, 1);
+    border-top: 1px solid var(--detail-line-strong);
+    border-radius: var(--radius-sm, 2px) var(--radius-sm, 2px) 0 0;
+    animation: sheetUp 180ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .inspectorHandle {
     display: block;
     width: 36px;
-    height: 4px;
-    border-radius: 99px;
-    background: var(--border-strong);
+    height: 3px;
+    border-radius: var(--radius-sm, 2px);
+    background: var(--detail-line-strong);
     margin: 8px auto 0;
     flex-shrink: 0;
   }
@@ -893,8 +911,7 @@
   }
 
   .inspectorKpis {
-    padding: 12px 16px 0;
-    gap: 8px;
+    margin: 12px 16px 0;
   }
 
   .inspectorValues {
@@ -916,6 +933,6 @@
 
   .deleteDialog {
     width: 100%;
-    border-radius: 18px 18px 0 0;
+    border-radius: var(--radius-sm, 2px) var(--radius-sm, 2px) 0 0;
   }
 }

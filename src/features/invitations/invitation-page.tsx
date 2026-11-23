@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandMark } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 import { ClientApiError, type FieldErrors } from "@/lib/api-client";
@@ -441,7 +442,7 @@ function InvitationFrame({ step, children }: { step: "verify" | "account" | "sig
       <article className={styles.card}>
         <header className={styles.header}>
           <Link className={styles.wordmark} href="/login" aria-label="FitGrid 登录页">
-            <span aria-hidden="true">FG</span>
+            <BrandMark size={28} />
             <strong>FitGrid</strong>
           </Link>
           <div className={styles.headerActions}>
@@ -461,7 +462,10 @@ function InvitationFrame({ step, children }: { step: "verify" | "account" | "sig
 
 function RailStep({ label, active, complete }: { label: string; active: boolean; complete: boolean }) {
   return (
-    <li className={active ? styles.activeStep : complete ? styles.completeStep : undefined}>
+    <li
+      className={active ? styles.activeStep : complete ? styles.completeStep : undefined}
+      aria-current={active ? "step" : undefined}
+    >
       <span aria-hidden="true" />
       {label}
     </li>

@@ -13,7 +13,7 @@
   height: 16px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--text-muted);
   font-size: 10px;
@@ -33,6 +33,7 @@
   transform: translateY(-100%);
   width: max-content;
   padding: 7px 10px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--text);
   color: var(--surface);
@@ -41,7 +42,7 @@
   line-height: 1.45;
   white-space: normal;
   z-index: 90;
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
   pointer-events: none;
 }
 

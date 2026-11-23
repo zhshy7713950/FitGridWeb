@@ -1,28 +1,35 @@
 .form {
   width: min(100%, 980px);
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .heading {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 16px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
+  background: var(--surface);
 }
 
 .heading h1 {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(22px, 2.5vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .heading p {
   max-width: 360px;
-  margin: 0 0 2px;
+  margin: 0;
   color: var(--text-muted);
   font-size: 12px;
   line-height: 1.5;
@@ -31,10 +38,9 @@
 
 .panel {
   position: relative;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -42,17 +48,17 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 20px;
-  width: 14px;
+  left: 18px;
+  width: 12px;
   border-left: 2px solid var(--action);
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.85;
 }
 
 .ladderSpine span {
   position: absolute;
   left: -1px;
-  width: 13px;
+  width: 11px;
   height: 2px;
   background: var(--action);
 }
@@ -64,9 +70,9 @@
 .fieldset {
   min-width: 0;
   margin: 0;
-  padding: 22px 24px 24px 54px;
+  padding: 20px 24px 22px 52px;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .fieldset:last-child {
@@ -80,7 +86,8 @@
   padding: 0;
   color: var(--text);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .fieldset > p {
@@ -94,7 +101,7 @@
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 20px;
+  gap: 14px 18px;
 }
 
 .field {
@@ -105,9 +112,9 @@
 .directionField > span {
   display: block;
   margin-bottom: 6px;
-  color: var(--text);
+  color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .inputFrame {
@@ -119,26 +126,31 @@
   width: 100%;
   min-height: 40px;
   padding: 0 40px 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   color: var(--text);
-  background: var(--surface-raised);
-  font-family: var(--font-mono);
+  background: var(--canvas);
+  font-family: var(--font-num, var(--font-mono));
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  transition: border-color var(--transition), background-color var(--transition);
+  transition: border-color var(--transition, 120ms ease), background-color var(--transition, 120ms ease);
 }
 
 .inputFrame input:focus,
 .inputFrame select:focus {
-  outline: none;
+  outline: 2px solid var(--action);
+  outline-offset: -1px;
   border-color: var(--action);
-  background: var(--surface);
+  background: var(--surface-raised);
 }
 
 .productPicker {
   clear: both;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: var(--radius-sm, 2px);
+  background: var(--surface-raised);
 }
 
 .searchRow {
@@ -155,21 +167,21 @@
 .changeProduct {
   min-height: 40px;
   padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition, 120ms ease), border-color var(--transition, 120ms ease);
 }
 
 .productPicker button:hover:not(:disabled),
 .changeProduct:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
 }
 
 .productPicker button:disabled {
@@ -181,8 +193,8 @@
   margin: 12px 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   background: var(--surface);
   overflow: hidden;
 }
@@ -193,7 +205,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .productResults li:last-child {
@@ -226,13 +238,15 @@
 }
 
 .confirmedProduct {
+  margin: 12px 0 0;
   padding: 10px 12px;
-  border: 1px solid var(--emerald-border);
-  border-left: 3px solid var(--emerald);
-  border-radius: var(--radius-sm);
-  background: var(--emerald-bg);
+  border: 1px solid var(--positive-border, var(--emerald-border));
+  border-left: 3px solid var(--positive, var(--emerald));
+  border-radius: var(--radius-sm, 2px);
+  background: var(--positive-bg, var(--emerald-bg));
   color: var(--text);
   font-size: 12px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -251,11 +265,11 @@
 }
 
 .inputFrame input:hover {
-  border-color: var(--border-strong);
+  border-color: var(--text-muted);
 }
 
 .inputFrame input[aria-invalid="true"] {
-  border-color: var(--rose);
+  border-color: var(--negative, var(--rose));
 }
 
 .inputFrame span {
@@ -263,7 +277,7 @@
   top: 50%;
   right: 12px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 12px;
   transform: translateY(-50%);
   pointer-events: none;
@@ -275,7 +289,7 @@
 
 .fieldError {
   margin: 5px 0 0;
-  color: var(--rose);
+  color: var(--negative, var(--rose));
   font-size: 12px;
   line-height: 1.45;
 }
@@ -292,26 +306,26 @@
 
 .direction button {
   min-height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   color: var(--text-muted);
-  background: var(--surface-raised);
+  background: var(--canvas);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 600;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  font-weight: 700;
+  transition: background var(--transition, 120ms ease), border-color var(--transition, 120ms ease), color var(--transition, 120ms ease);
 }
 
 .longButton[aria-pressed="true"] {
-  border-color: var(--emerald-border);
-  color: var(--emerald);
-  background: var(--emerald-bg);
+  border-color: var(--positive-border, var(--emerald-border));
+  color: var(--positive, var(--emerald));
+  background: var(--positive-bg, var(--emerald-bg));
 }
 
 .shortButton[aria-pressed="true"] {
-  border-color: var(--rose-border);
-  color: var(--rose);
-  background: var(--rose-bg);
+  border-color: var(--negative-border, var(--rose-border));
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
 }
 
 .formError,
@@ -320,12 +334,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 12px;
   padding: 11px 14px;
-  border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
-  color: var(--rose);
-  background: var(--rose-bg);
+  border: 1px solid var(--negative-border, var(--rose-border));
+  border-radius: var(--radius-sm, 2px);
+  color: var(--negative, var(--rose));
+  background: var(--negative-bg, var(--rose-bg));
   font-size: 12px;
 }
 
@@ -336,7 +349,7 @@
 
 .loadErrorMessage small {
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
 }
 
 .actions {
@@ -346,9 +359,9 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
   padding: 12px 0 4px;
-  background: linear-gradient(180deg, transparent 0%, var(--canvas) 35%);
+  border-top: 1px solid var(--line, var(--border));
+  background: var(--canvas);
 }
 
 .actions a,
@@ -360,21 +373,21 @@
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition, 120ms ease), border-color var(--transition, 120ms ease);
 }
 
 .actions a:hover,
 .loadError button:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
 }
 
 .actions button {
@@ -385,6 +398,7 @@
 
 .actions button:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .actions button:disabled {
@@ -400,8 +414,8 @@
 
 .pageStatus {
   padding: 56px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm, 2px);
   color: var(--text-muted);
   background: var(--surface);
   text-align: center;
@@ -410,11 +424,11 @@
 @media (max-width: 767px) {
   .heading {
     display: block;
-    margin-bottom: 12px;
+    padding: 12px 14px;
   }
 
   .heading h1 {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   .heading p {
@@ -423,16 +437,16 @@
   }
 
   .ladderSpine {
-    left: 12px;
+    left: 10px;
   }
 
   .fieldset {
-    padding: 18px 14px 18px 36px;
+    padding: 16px 14px 18px 34px;
   }
 
   .fields {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 12px;
   }
 
   .searchRow {
@@ -451,7 +465,8 @@
   .actions {
     position: static;
     background: transparent;
-    padding-top: 12px;
+    border-top: 0;
+    padding-top: 8px;
   }
 
   .actions a,

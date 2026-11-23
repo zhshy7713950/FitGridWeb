@@ -2,11 +2,11 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-variant-numeric: tabular-nums;
 }
 
@@ -23,9 +23,9 @@
   padding: 10px 14px;
   color: var(--text-secondary);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line, var(--border));
+  border-left: 3px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   font-size: 12px;
   line-height: 1.6;
   margin: 0;
@@ -48,9 +48,9 @@
   flex-wrap: wrap;
   padding: 14px 18px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  box-shadow: none;
 }
 
 .valTitleGroup {
@@ -64,58 +64,63 @@
 .valTitleGroup h1 {
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .backBtn {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: var(--radius-sm);
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  background: var(--surface-raised);
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 12px;
-  font-weight: 500;
-  transition: background var(--transition), color var(--transition);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .backBtn:hover {
-  background: var(--bg-hover);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
   color: var(--text);
 }
 
 .valCode {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--action-text);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong, var(--border-strong));
   padding: 2px 8px;
-  border-radius: 5px;
+  border-radius: 2px;
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
   border: 1px solid transparent;
   white-space: nowrap;
 }
 
 .tagEmerald {
-  color: var(--emerald);
+  color: var(--positive);
   background: var(--emerald-bg);
   border-color: var(--emerald-border);
 }
 
 .tagAmber {
-  color: var(--amber);
+  color: var(--warning);
   background: var(--amber-bg);
   border-color: var(--amber-border);
 }
@@ -123,18 +128,19 @@
 .tagBlue {
   color: var(--action-text);
   background: var(--action-tint);
+  border-color: var(--action);
 }
 
 .tagNeutral {
   color: var(--text-secondary);
   background: var(--surface-raised);
-  border-color: var(--border);
+  border-color: var(--line-strong, var(--border-strong));
 }
 
 .valQuoteStrip {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
@@ -142,15 +148,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  padding-right: 16px;
+  border-right: 1px solid var(--line, var(--border));
 }
 
 .quoteCell span {
   font-size: 11px;
   color: var(--text-muted);
+  font-weight: 600;
 }
 
 .quoteCell strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -158,42 +167,44 @@
 
 .quoteHero strong {
   font-size: 20px;
+  font-weight: 800;
   color: var(--action-text);
 }
 
 .quoteCell small {
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .deltaUp {
-  color: var(--rose);
+  color: var(--negative);
 }
 
 .deltaDown {
-  color: var(--emerald);
+  color: var(--positive);
 }
 
 .refresh {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   border: 1px solid var(--action);
   background: var(--action);
   color: var(--on-action);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 
 .refresh:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .refresh:disabled {
@@ -201,19 +212,27 @@
   cursor: wait;
 }
 
-/* ---------------- Cards & Gauges ---------------- */
+/* ---------------- Cards & Joined Caliper Gauges ---------------- */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  box-shadow: none;
   min-width: 0;
 }
 
 .gaugeGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.gaugeGridTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .gaugeGridSingle {
@@ -221,15 +240,23 @@
 }
 
 .gaugeCard {
-  padding: 15px 18px;
+  border: 0;
+  border-right: 1px solid var(--line, var(--border));
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.gaugeCard:last-child {
+  border-right: 0;
+}
+
 .gaugeTop {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -238,9 +265,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .gaugeValueRow {
@@ -251,67 +278,67 @@
 }
 
 .gaugeHero {
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-num, var(--font-mono));
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .gaugePct {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-num, var(--font-mono));
+  font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
 
 .gaugeTrackWrap {
   position: relative;
-  padding: 6px 0 3px;
+  padding: 4px 0;
 }
 
 .gaugeTrack {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  height: 10px;
+  border-radius: 0;
+  background: var(--caliper-track, var(--surface-raised));
+  border: 1px solid var(--line-strong, var(--border-strong));
   overflow: hidden;
-  display: flex;
+  display: grid;
+  grid-template-columns: 30fr 40fr 30fr;
 }
 
 .zoneLow {
-  width: 30%;
-  background: color-mix(in srgb, var(--emerald) 24%, transparent);
+  background: var(--zone-low-bg, rgba(52, 211, 153, 0.28));
 }
 
 .zoneMid {
-  width: 40%;
-  background: color-mix(in srgb, var(--action) 14%, transparent);
-  border-inline: 1px dashed var(--border-strong);
+  background: var(--zone-mid-bg, rgba(136, 154, 176, 0.2));
+  border-inline: 1px solid var(--line, var(--border));
 }
 
 .zoneHigh {
-  width: 30%;
-  background: color-mix(in srgb, var(--rose) 20%, transparent);
+  background: var(--zone-high-bg, rgba(248, 113, 113, 0.28));
 }
 
 .yieldTrack .zoneLow {
-  background: color-mix(in srgb, var(--rose) 20%, transparent);
+  background: var(--zone-high-bg, rgba(248, 113, 113, 0.28));
 }
 
 .yieldTrack .zoneHigh {
-  background: color-mix(in srgb, var(--emerald) 24%, transparent);
+  background: var(--zone-low-bg, rgba(52, 211, 153, 0.28));
 }
 
 .gaugeThumb {
   position: absolute;
-  top: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 3px solid var(--action);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 0;
+  background: var(--action);
+  border: 0;
+  box-shadow: none;
   transform: translateX(-50%);
   z-index: 2;
 }
@@ -320,8 +347,8 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  border-top: 1px solid var(--line, var(--border));
   font-size: 11px;
 }
 
@@ -334,12 +361,13 @@
 
 .gaugeMetaRow span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .gaugeMetaRow strong {
-  font-family: var(--font-mono);
-  font-weight: 600;
+  font-family: var(--font-num, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -359,8 +387,8 @@
 /* ---------------- Main Split Workspace ---------------- */
 .valWorkspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(350px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);
+  gap: 14px;
   align-items: start;
 }
 
@@ -378,38 +406,55 @@
   gap: 10px;
   flex-wrap: wrap;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .segmented {
   display: inline-flex;
-  padding: 2px;
-  border-radius: 7px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  gap: 2px;
-  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--canvas);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  gap: 0;
+}
+
+.segmented::-webkit-scrollbar {
+  display: none;
 }
 
 .segmented button {
   border: 0;
+  border-right: 1px solid var(--line, var(--border));
   background: transparent;
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 0;
   font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background var(--transition), color var(--transition);
   white-space: nowrap;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button:hover {
+  color: var(--text);
+  background: var(--surface-raised);
 }
 
 .segmented button[aria-pressed='true'],
 .segmented button[aria-selected='true'] {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  box-shadow: none;
 }
 
 .chartsGrid2x2 {
@@ -423,8 +468,8 @@
 }
 
 .chartPanel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   background: var(--surface-raised);
   padding: 12px 14px 10px;
   display: flex;
@@ -434,9 +479,9 @@
 }
 
 .chartPanelExpanded {
-  background: var(--surface);
-  border-color: transparent;
-  padding: 2px 0 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  padding: 14px 16px 12px;
 }
 
 .chart,
@@ -459,14 +504,16 @@
 
 .chartPanelTitle {
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text);
 }
 
 .chartReadout {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-num, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -485,8 +532,8 @@
 
 .chart text {
   fill: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-num, var(--font-mono));
+  font-size: 11px;
 }
 
 .chartPanelFoot {
@@ -497,8 +544,8 @@
   flex-wrap: wrap;
   font-size: 11px;
   color: var(--text-muted);
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  border-top: 1px solid var(--line, var(--border));
 }
 
 .legend {
@@ -536,6 +583,9 @@
   min-height: 165px;
   color: var(--text-muted);
   font-size: 12px;
+  background: var(--chart-plot-bg, var(--canvas));
+  border: 1px solid var(--line, var(--border));
+  border-radius: 2px;
 }
 
 /* ---------------- Right Sticky Sizing Planner ---------------- */
@@ -543,7 +593,7 @@
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   position: sticky;
   top: 68px;
 }
@@ -553,30 +603,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .plannerHead h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .anchorTable {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--surface-raised);
 }
 
 .anchorTable th {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
-  background: var(--surface-raised);
+  background: var(--surface);
   padding: 7px 8px;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
+  white-space: nowrap;
 }
 
 .anchorTable th:not(:first-child),
@@ -590,17 +643,21 @@
 }
 
 .anchorTable tbody tr:hover {
-  background: var(--bg-hover);
+  background: var(--surface-active, var(--bg-hover));
 }
 
-.anchorSelected {
+.anchorSelected td {
   background: var(--action-tint);
+}
+
+.anchorSelected td:first-child {
+  box-shadow: inset 3px 0 0 var(--action);
 }
 
 .anchorTable td {
   padding: 8px;
   font-size: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .anchorTable tr:last-child td {
@@ -614,16 +671,16 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   text-align: left;
 }
 
 .radioDot {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-strong, var(--border-strong));
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -635,8 +692,8 @@
 
 .anchorSelected .radioDot::after {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--action);
 }
@@ -654,25 +711,25 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
 .field span {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .field input,
 .field select {
-  height: 34px;
+  height: 36px;
   padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
+  border-radius: 2px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  background: var(--canvas);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 13px;
   width: 100%;
   min-width: 0;
@@ -713,33 +770,34 @@
 
 .referenceStats dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .referenceButton {
-  height: 36px;
+  height: 38px;
   width: 100%;
   padding: 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   border: 1px solid var(--action);
   background: var(--action);
   color: var(--on-action);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 
 .referenceButton:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .referenceButton:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -752,15 +810,22 @@
 .planSummary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  gap: 1px;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--line, var(--border));
+  border: 1px solid var(--line-strong, var(--border-strong));
+  overflow: hidden;
 }
 
 .planStat {
   min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+}
+
+.planStatAccent {
+  background: var(--action-tint);
 }
 
 .planStat span {
@@ -771,26 +836,39 @@
 
 .planStat strong {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-num, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
   font-weight: 700;
+  margin-top: 2px;
   overflow-wrap: anywhere;
+}
+
+.planStatAccent strong {
+  color: var(--action-text);
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .planStat small {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-num, var(--font-mono));
   font-size: 10px;
   color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .stressBlock {
   overflow-x: auto;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 2px;
+  background: var(--surface-raised);
+  padding: 10px 12px;
 }
 
 .stressTitle {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 6px;
   color: var(--text-secondary);
 }
@@ -805,8 +883,8 @@
   text-align: right;
   padding: 6px 4px;
   color: var(--text-muted);
-  font-weight: 600;
-  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
   white-space: nowrap;
 }
 
@@ -818,8 +896,9 @@
 .stressTable td {
   text-align: right;
   padding: 7px 4px;
-  font-family: var(--font-mono);
-  border-bottom: 1px solid var(--border);
+  font-family: var(--font-num, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line, var(--border));
   white-space: nowrap;
 }
 
@@ -828,13 +907,13 @@
 }
 
 .lossCell {
-  color: var(--rose);
-  font-weight: 600;
+  color: var(--negative);
+  font-weight: 700;
 }
 
 .collapseNote {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line, var(--border));
+  border-radius: 2px;
   padding: 10px 12px;
   font-size: 12px;
   color: var(--text-secondary);
@@ -846,7 +925,7 @@
 
 .collapseNote summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--action-text);
 }
 
@@ -859,7 +938,7 @@
   display: grid;
   gap: 3px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line, var(--border));
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -877,7 +956,7 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line, var(--border));
 }
 
 /* ---------------- Skeleton ---------------- */
@@ -891,9 +970,9 @@
   padding: 28px 20px;
   min-height: 190px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong, var(--border-strong));
   color: var(--text-muted);
-  border-radius: var(--radius-md);
+  border-radius: 2px;
 }
 
 /* ---------------- Responsive ---------------- */
@@ -909,9 +988,19 @@
 
 @media (max-width: 960px) {
   .gaugeGrid,
+  .gaugeGridTwo,
   .chartsGrid2x2,
   .skeletonGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gaugeCard {
+    border-right: 0;
+    border-bottom: 1px solid var(--line, var(--border));
+  }
+
+  .gaugeCard:last-child {
+    border-bottom: 0;
   }
 }
 
@@ -936,11 +1025,13 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     padding-top: 8px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line, var(--border));
   }
 
   .quoteCell {
     align-items: flex-start;
+    padding-right: 0;
+    border-right: 0;
   }
 
   .quoteHero strong {

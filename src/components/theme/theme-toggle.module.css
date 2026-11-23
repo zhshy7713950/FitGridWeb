@@ -2,28 +2,29 @@
   display: inline-grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
-  padding: 3px;
-  border-radius: 7px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  border: 1px solid var(--line-strong);
   flex: 0 0 auto;
 }
 
 .option {
   border: 0;
   background: transparent;
-  min-height: 26px;
+  min-height: 28px;
   padding: 0 8px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+  transition: background var(--transition), color var(--transition);
 }
 
 .option:hover {
@@ -31,10 +32,33 @@
 }
 
 .option[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-sm);
-  font-weight: 600;
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.option[aria-pressed="true"] .swatch {
+  border-color: var(--on-action);
+}
+
+.swatch[data-swatch="light"] {
+  background: linear-gradient(135deg, #eaece8 50%, #1b4fd8 50%);
+}
+
+.swatch[data-swatch="warm"] {
+  background: linear-gradient(135deg, #f2ede2 50%, #b54016 50%);
+}
+
+.swatch[data-swatch="dark"] {
+  background: linear-gradient(135deg, #0a0d10 50%, #e5a636 50%);
 }
 
 .floating {
@@ -47,8 +71,14 @@
 @media (max-width: 767px) {
   .option {
     min-height: 32px;
-    padding: 0 7px;
+    padding: 0 6px;
     font-size: 11px;
+    gap: 4px;
+  }
+
+  .swatch {
+    width: 8px;
+    height: 8px;
   }
 
   .floating {

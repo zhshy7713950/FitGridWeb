@@ -7,42 +7,45 @@
 
 .heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 4px 0 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.heading p {
-  margin: 0 0 4px;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
 }
 
 .heading h1 {
   margin: 0;
-  font-size: clamp(22px, 2.5vw, 28px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
+.heading p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .authority {
-  min-height: 30px;
+  min-height: 28px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0 11px;
+  padding: 0 10px;
   border: 1px solid var(--emerald-border);
-  border-radius: 99px;
+  border-radius: 2px;
   color: var(--emerald);
   background: var(--emerald-bg);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -54,12 +57,25 @@
   background: var(--emerald);
 }
 
+.authorityDenied {
+  border-color: var(--rose-border);
+  color: var(--rose);
+  background: var(--rose-bg);
+}
+
+.authorityDenied::before {
+  background: var(--rose);
+}
+
 .invitationStrip {
+  margin-top: 12px;
   display: grid;
-  grid-template-columns: minmax(240px, 0.8fr) minmax(320px, 1.2fr);
-  gap: clamp(24px, 5vw, 60px);
-  padding: 20px 0;
-  border-bottom: 1px solid var(--border);
+  grid-template-columns: minmax(240px, 0.85fr) minmax(320px, 1.15fr);
+  gap: clamp(20px, 4vw, 48px);
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
 }
 
 .invitationIntro h2,
@@ -67,7 +83,7 @@
 .ledgerHeading h2,
 .dialog h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
 }
@@ -84,13 +100,14 @@
   display: grid;
   align-content: start;
   gap: 7px;
+  min-width: 0;
 }
 
 .invitationForm label,
 .copyArea label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-secondary);
 }
 
 .invitationControls {
@@ -101,22 +118,23 @@
 
 .invitationControls input,
 .copyArea input {
+  width: 100%;
   min-width: 0;
   min-height: 40px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface-raised);
+  background: var(--canvas);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   transition: border-color var(--transition), background var(--transition);
 }
 
 .invitationControls input:focus,
 .copyArea input:focus {
-  outline: none;
-  border-color: var(--action);
+  outline: 2px solid var(--action);
+  outline-offset: -1px;
   background: var(--surface);
 }
 
@@ -132,13 +150,14 @@
 .dialogActions button {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: background var(--transition), border-color var(--transition);
 }
 
@@ -150,14 +169,16 @@
 
 .invitationControls button:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .copyArea button:hover:not(:disabled),
 .listError button:hover:not(:disabled),
 .pagination button:hover:not(:disabled),
-.dialogActions button:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+.dialogActions button:hover:not(:disabled),
+.actionCell button:hover:not(:disabled) {
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
 }
 
 .invitationControls button:disabled,
@@ -188,10 +209,11 @@
   padding: 9px 12px;
   border: 1px solid var(--rose-border);
   border-left: 3px solid var(--rose);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   color: var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .error small {
@@ -199,17 +221,22 @@
 }
 
 .invitationResult {
+  margin-top: 12px;
   display: grid;
   grid-template-columns: minmax(200px, 0.55fr) minmax(320px, 1.45fr);
-  gap: 24px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 20px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--emerald-border);
+  border-left: 3px solid var(--emerald);
+  border-radius: 2px;
 }
 
 .copyArea {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 8px;
+  min-width: 0;
 }
 
 .copyArea label,
@@ -222,7 +249,7 @@
 .copyArea p[role="status"] {
   color: var(--emerald);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .copyArea p[role="alert"] {
@@ -231,24 +258,41 @@
 }
 
 .ledger {
-  padding-top: 22px;
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  overflow: hidden;
 }
 
 .dataVault {
-  padding: 22px 0;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vaultPanel {
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
 }
 
 .vaultHeading,
 .backupLedger > header,
 .restorePreview > header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .vaultHeading {
-  margin-bottom: 14px;
+  padding: 14px 20px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .vaultHeading h2,
@@ -259,36 +303,34 @@
 }
 
 .vaultHeading h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .vaultHeading > p {
   max-width: 540px;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   text-align: right;
 }
 
 .vaultControls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
 }
 
 .vaultControl {
   min-width: 0;
-  padding: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
 }
 
 .vaultControl + .vaultControl {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--line, var(--border));
 }
 
 .vaultControl h3 {
@@ -300,65 +342,71 @@
 
 .vaultControl > p {
   min-height: 36px;
-  margin: 6px 0 16px;
+  margin: 6px 0 14px;
   color: var(--text-muted);
   font-size: 12px;
   line-height: 1.55;
 }
 
 .executionRail {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   margin: 0 0 16px;
   padding: 0;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--canvas);
   list-style: none;
-}
-
-.executionRail::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  right: calc(16.667% - 3px);
-  left: calc(16.667% - 3px);
-  height: 1px;
-  background: var(--border);
+  overflow: hidden;
 }
 
 .executionRail li {
-  position: relative;
-  z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 10px 6px;
+  border-right: 1px solid var(--line, var(--border));
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
+  text-align: center;
+}
+
+.executionRail li:last-child {
+  border-right: 0;
 }
 
 .executionRail li > span {
-  width: 18px;
+  min-width: 24px;
   height: 18px;
-  display: grid;
-  place-content: center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 2px;
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .executionRail .currentStage {
+  background: var(--action-tint);
   color: var(--action-text);
+  box-shadow: inset 0 -2px 0 var(--action);
+  font-weight: 700;
 }
 
 .executionRail .currentStage > span {
   border-color: var(--action);
-  box-shadow: 0 0 0 3px var(--action-tint);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 .executionRail .completedStage {
+  background: var(--emerald-bg);
   color: var(--emerald);
 }
 
@@ -375,10 +423,10 @@
 .vaultDialogActions button {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -387,6 +435,7 @@
 
 .vaultControl > .primaryAction {
   width: 100%;
+  margin-top: auto;
   border-color: var(--action);
   background: var(--action);
   color: var(--on-action);
@@ -394,6 +443,7 @@
 
 .vaultControl > .primaryAction:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .primaryAction:disabled,
@@ -416,7 +466,7 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  color: var(--text);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -425,20 +475,21 @@
 .vaultFields input {
   width: 100%;
   min-width: 0;
+  max-width: 100%;
   min-height: 40px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface-raised);
+  background: var(--canvas);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
 .restoreUpload input:focus,
 .vaultFields input:focus {
-  outline: none;
-  border-color: var(--action);
+  outline: 2px solid var(--action);
+  outline-offset: -1px;
   background: var(--surface);
 }
 
@@ -452,10 +503,10 @@
   min-height: 26px;
   margin-right: 9px;
   padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   cursor: pointer;
   font-size: 11px;
   font-weight: 600;
@@ -468,8 +519,8 @@
 .restoreUpload button:hover:not(:disabled),
 .backupLedger button:hover:not(:disabled),
 .vaultDialogActions button:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
 }
 
 .vaultError {
@@ -479,10 +530,11 @@
   padding: 9px 12px;
   border: 1px solid var(--rose-border);
   border-left: 3px solid var(--rose);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   color: var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .vaultError small {
@@ -490,12 +542,12 @@
 }
 
 .restorePreview {
-  margin-top: 12px;
   padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--emerald-border);
+  border-left: 3px solid var(--emerald);
+  border-radius: 2px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .restorePreview h3,
@@ -505,26 +557,30 @@
 }
 
 .restorePreview header strong {
+  padding: 2px 8px;
+  border: 1px solid var(--emerald-border);
+  border-radius: 2px;
+  background: var(--emerald-bg);
   color: var(--emerald);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .restorePreview dl {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 14px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line, var(--border));
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .restorePreview dl > div {
   min-width: 0;
   padding: 10px 12px;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--line, var(--border));
+  border-bottom: 1px solid var(--line, var(--border));
   background: var(--surface-raised);
 }
 
@@ -538,8 +594,9 @@
   margin: 4px 0 0;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -558,10 +615,10 @@
   display: grid;
   grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
   gap: 16px;
-  margin-top: 12px;
   padding: 14px 16px;
   border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--rose);
+  border-radius: 2px;
   background: var(--rose-bg);
   font-size: 12px;
 }
@@ -579,42 +636,78 @@
 }
 
 .backupLedger {
-  margin-top: 18px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
 }
 
 .backupLedger > header {
-  min-height: 44px;
-  padding: 8px 0;
+  min-height: 46px;
+  padding: 12px 20px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .backupLedger > header > span {
-  color: var(--text-muted);
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 700;
+}
+
+.backupLedger > .vaultError {
+  margin: 12px 20px;
+}
+
+.ledgerTableFrame {
+  min-width: 0;
+}
+
+.ledgerColumns {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 110px minmax(140px, 0.9fr) 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.colRight {
+  text-align: right;
 }
 
 .backupLedger ol {
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
   list-style: none;
-  overflow: hidden;
 }
 
 .backupLedger li {
-  min-height: 46px;
+  min-height: 44px;
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) 90px minmax(110px, 0.8fr) auto;
+  grid-template-columns: minmax(160px, 1fr) 110px minmax(140px, 0.9fr) 92px;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line, var(--border));
   font-family: var(--font-mono);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
+  transition: background var(--transition);
+}
+
+.backupLedger li:hover {
+  background: var(--surface-raised);
 }
 
 .backupLedger li:last-child {
@@ -626,6 +719,10 @@
   color: var(--text-muted);
 }
 
+.backupLedger li > span {
+  text-align: right;
+}
+
 .backupLedger code {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -633,15 +730,14 @@
 }
 
 .backupLedger button {
-  min-height: 32px;
-  background: var(--surface);
+  min-height: 30px;
+  justify-self: end;
+  background: var(--surface-raised);
 }
 
 .vaultEmpty {
   margin: 0;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  padding: 20px;
   color: var(--text-muted);
   background: var(--surface);
   font-size: 12px;
@@ -669,31 +765,30 @@
   height: 100%;
   border: 0;
   background: var(--overlay);
-  backdrop-filter: blur(2px);
 }
 
 .vaultDialog,
 .dialog {
   position: relative;
   width: min(480px, 100%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .vaultDialog {
   width: min(500px, 100%);
-  border-top: 3px solid var(--action);
+  border-top: 2px solid var(--action);
 }
 
 .dialog {
-  border-top: 3px solid var(--negative);
+  border-top: 2px solid var(--negative);
 }
 
 .vaultDialog form,
 .dialog form {
-  padding: 22px 24px;
+  padding: 20px 22px;
 }
 
 .vaultDialog h2 {
@@ -719,7 +814,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .destructiveDialog {
@@ -732,7 +827,7 @@
   padding: 10px 12px;
   border: 1px solid var(--rose-border);
   border-left: 3px solid var(--rose);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   color: var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
@@ -760,7 +855,7 @@
 .maintenanceNotice {
   padding: 10px 12px;
   border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   background: var(--rose-bg);
   color: var(--rose) !important;
   font-weight: 600;
@@ -771,7 +866,7 @@
   gap: 7px;
   padding: 10px 12px;
   border: 1px solid var(--rose-border);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   color: var(--text-muted);
   background: var(--rose-bg);
   font-size: 12px;
@@ -784,27 +879,31 @@
 }
 
 .ledgerHeading {
-  min-height: 40px;
+  min-height: 46px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 10px;
+  padding: 12px 20px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line, var(--border));
 }
 
 .ledgerHeading > span {
-  color: var(--text-muted);
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 700;
 }
 
 .tableViewport {
   max-height: calc(100dvh - 380px);
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .userTable {
@@ -816,9 +915,9 @@
 
 .userTable th,
 .userTable td {
-  height: 46px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--border);
+  height: 44px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line, var(--border));
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -827,14 +926,19 @@
   border-bottom: 0;
 }
 
+.userTable tbody tr:hover td {
+  background: var(--surface-raised);
+}
+
 .userTable th {
   position: sticky;
   top: 0;
   z-index: 1;
   color: var(--text-muted);
   background: var(--surface-raised);
-  font-size: 11px;
-  font-weight: 600;
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .userTable th:first-child,
@@ -872,7 +976,7 @@
 .timestamp {
   font-family: var(--font-mono);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 .username {
@@ -887,20 +991,23 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .adminRole {
   background: var(--action-tint);
   color: var(--action-text);
+  border-color: var(--action);
 }
 
 .memberRole {
   background: var(--surface-raised);
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  border-color: var(--line-strong, var(--border-strong));
 }
 
 .timestamp {
@@ -910,11 +1017,13 @@
 .activeStatus {
   background: var(--emerald-bg);
   color: var(--emerald);
+  border-color: var(--emerald-border);
 }
 
 .disabledStatus {
   background: var(--rose-bg);
   color: var(--rose);
+  border-color: var(--rose-border);
 }
 
 .actionCell {
@@ -949,11 +1058,9 @@
   display: grid;
   place-content: center;
   gap: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
   text-align: center;
+  padding: 20px;
 }
 
 .empty p,
@@ -975,19 +1082,31 @@
   padding: 10px 12px;
   border: 1px solid var(--rose-border);
   border-left: 3px solid var(--rose);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   color: var(--rose);
   background: var(--rose-bg);
   font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.listError {
+  margin: 14px 20px;
 }
 
 .pagination {
-  min-height: 48px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line, var(--border));
+  background: var(--surface-raised);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.pagination:empty {
+  display: none;
 }
 
 .srOnly {
@@ -1004,12 +1123,14 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
+    padding: 12px 14px;
   }
 
   .invitationStrip,
   .invitationResult {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
+    padding: 14px;
   }
 
   .invitationControls,
@@ -1030,21 +1151,122 @@
     min-height: 44px;
   }
 
+  .ledgerHeading,
+  .pagination {
+    padding: 10px 14px;
+  }
+
+  .listError {
+    margin: 12px 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination > div {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
   .tableViewport {
-    max-height: calc(100dvh - 320px);
+    max-height: none;
+    overflow: visible;
   }
 
-  .userTable th:first-child,
-  .userTable td:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--surface);
+  .userTable,
+  .userTable tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
   }
 
-  .userTable th:first-child {
-    z-index: 2;
+  .userTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .userTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line, var(--border));
+  }
+
+  .userTable tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .userTable tbody tr:hover {
     background: var(--surface-raised);
+  }
+
+  .userTable tbody tr:hover td {
+    background: transparent;
+  }
+
+  .userTable td,
+  .userTable td:first-child,
+  .userTable td:nth-child(2),
+  .userTable td:nth-child(3),
+  .userTable td:nth-child(4),
+  .userTable td:last-child {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+    position: static;
+    background: transparent;
+    text-align: left;
+  }
+
+  .userTable td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13px;
+  }
+
+  .userTable td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .userTable td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .userTable td:nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .userTable td:last-child {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    justify-self: end;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    text-align: right;
+  }
+
+  .selfLabel {
+    margin-right: 0;
+  }
+
+  .actionCell button {
+    min-height: 36px;
+    padding-inline: 12px;
   }
 
   .modalLayer,
@@ -1058,14 +1280,16 @@
     width: 100%;
     max-height: 85dvh;
     overflow: auto;
-    border-radius: 18px 18px 0 0;
+    border-radius: 2px 2px 0 0;
   }
 
   .vaultHeading,
-  .restorePreview > header {
+  .restorePreview > header,
+  .backupLedger > header {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
+    padding: 12px 14px;
   }
 
   .vaultHeading > p {
@@ -1076,9 +1300,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .vaultControl {
+    padding: 14px;
+  }
+
   .vaultControl + .vaultControl {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line, var(--border));
     border-left: 0;
+  }
+
+  .executionRail li {
+    padding: 8px 4px;
   }
 
   .restoreUpload input,
@@ -1090,6 +1322,10 @@
     min-height: 44px;
   }
 
+  .restorePreview {
+    padding: 14px;
+  }
+
   .restorePreview dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1097,20 +1333,30 @@
   .restoreRuntime {
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
+    padding: 12px 14px;
+  }
+
+  .ledgerColumns {
+    display: none;
   }
 
   .backupLedger li {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px 12px;
+    gap: 4px 12px;
+    padding: 10px 14px;
   }
 
+  .backupLedger li > time,
+  .backupLedger li > span,
   .backupLedger code {
     grid-column: 1;
+    text-align: left;
   }
 
   .backupLedger button {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
+    align-self: center;
   }
 }
 

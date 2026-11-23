@@ -1,234 +1,176 @@
 .shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
-  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 54px minmax(0, 1fr);
 }
 
-/* ---------------- Sidebar (Desktop Left Rail) ---------------- */
+/* ---------------- Top Precision Instrument Rail (Desktop >= 1181px) ---------------- */
 .sidebar {
   grid-column: 1;
-  grid-row: 1 / 3;
+  grid-row: 1;
   position: sticky;
   top: 0;
-  height: 100dvh;
+  z-index: 30;
+  height: 54px;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  padding: 16px 12px;
-  background: var(--bg-sidebar);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-right: 1px solid var(--border);
-  z-index: 20;
-  overflow-y: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 18px;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px 16px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.brandMark {
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  background: var(--action);
-  color: var(--on-action);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.brandMark svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.1;
+  gap: 9px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .brandName {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
 }
 
 .navSection {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.navGroupLabel {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 14px 10px 4px;
-}
-
-.navGroupLabel:first-child {
-  padding-top: 4px;
+.navSection::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 38px;
-  padding: 8px 10px;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 13px;
-  font-weight: 500;
-  position: relative;
-  transition: background var(--transition), color var(--transition);
+  font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .sidebar a:hover {
-  background: var(--bg-hover);
+  background: var(--surface-raised);
   color: var(--text);
 }
 
 .sidebar a[aria-current="page"] {
-  background: var(--bg-active-nav);
+  background: var(--action-tint);
   color: var(--action-text);
-  font-weight: 600;
-}
-
-.sidebar a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--action);
+  border-color: var(--action);
 }
 
 .sidebar a svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: 0 0 auto;
 }
 
-/* ---------------- Topbar ---------------- */
+/* ---------------- Account & Theme Cluster (Desktop Col 2 Row 1) ---------------- */
 .topbar {
   grid-column: 2;
   grid-row: 1;
   position: sticky;
   top: 0;
-  z-index: 15;
-  min-height: 52px;
-  padding: 0 24px;
+  z-index: 30;
+  height: 54px;
+  padding: 0 18px 0 12px;
   background: var(--bg-topbar);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
 }
 
 .topbarLeft {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+  display: contents;
 }
 
 .mobileBrand {
   display: none;
   align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--action);
-  color: var(--on-action);
-  font-size: 10px;
-  font-weight: 800;
+  gap: 8px;
+  white-space: nowrap;
   flex: 0 0 auto;
 }
 
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.breadcrumb strong {
+.mobileBrandName {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text);
-  font-weight: 600;
 }
 
 .backAction {
-  min-height: 30px;
+  min-height: 32px;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: background var(--transition), border-color var(--transition);
 }
 
 .backAction:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active);
+  border-color: var(--text-muted);
 }
 
 .topbarRight {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  margin-left: auto;
   min-width: 0;
 }
 
 .userPill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
-  padding: 3px 10px 3px 4px;
-  border-radius: 99px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
-}
-
-.userAvatar {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--action-tint);
-  color: var(--action-text);
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
 }
 
 .username {
   min-width: 0;
-  max-width: 14rem;
+  max-width: 10rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -237,10 +179,17 @@
   color: var(--text);
 }
 
-.role {
+.roleSeparator {
   flex: 0 0 auto;
   font-size: 11px;
   color: var(--text-muted);
+}
+
+.role {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 /* ---------------- Logout ---------------- */
@@ -251,21 +200,21 @@
 
 .logout {
   min-height: 32px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background var(--transition), border-color var(--transition);
 }
 
 .logout:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+  background: var(--surface-active);
+  border-color: var(--text-muted);
 }
 
 .logout:disabled {
@@ -277,7 +226,7 @@
   position: absolute;
   right: 0;
   top: 38px;
-  z-index: 30;
+  z-index: 40;
   width: max-content;
   margin: 0;
   padding: 7px 10px;
@@ -285,13 +234,13 @@
   border: 1px solid var(--rose-border);
   color: var(--negative);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
   font-size: 12px;
 }
 
 /* ---------------- Main Content ---------------- */
 .content {
-  grid-column: 2;
+  grid-column: 1 / -1;
   grid-row: 2;
   min-width: 0;
   width: 100%;
@@ -300,48 +249,55 @@
   padding: 20px 24px 36px;
 }
 
-/* ---------------- Tablet Rail (768px - 960px) ---------------- */
-@media (max-width: 960px) and (min-width: 768px) {
+/* ---------------- Tablet Stacked Top Rails (768px - 1180px) ---------------- */
+@media (max-width: 1180px) and (min-width: 768px) {
   .shell {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-
-  .sidebar {
-    align-items: center;
-    padding: 14px 8px;
-  }
-
-  .brand {
-    padding: 0 0 14px;
-    justify-content: center;
-  }
-
-  .brandName,
-  .navGroupLabel {
-    display: none;
-  }
-
-  .sidebar a {
-    width: 44px;
-    height: 44px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .sidebar a span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 52px 46px minmax(0, 1fr);
   }
 
   .topbar {
+    grid-column: 1;
+    grid-row: 1;
+    height: 52px;
     padding: 0 16px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+  }
+
+  .topbarLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+    order: -1;
+  }
+
+  .topbarRight {
+    margin-left: 0;
+  }
+
+  .sidebar {
+    grid-column: 1;
+    grid-row: 2;
+    top: 52px;
+    height: 46px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .brand {
+    display: none;
   }
 
   .content {
+    grid-column: 1;
+    grid-row: 3;
     padding: 16px 16px 28px;
   }
 }
@@ -357,56 +313,65 @@
   .topbar {
     grid-column: 1;
     grid-row: 1;
+    height: auto;
     min-height: 48px;
-    padding: 6px 12px;
-    gap: 8px;
+    padding: 6px 10px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line-strong);
+    justify-content: space-between;
     flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .topbarLeft {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
 
   .mobileBrand {
     display: inline-flex;
   }
 
-  .breadcrumb {
+  .mobileBrandHideOnBack {
     display: none;
   }
 
   .backAction {
-    min-height: 36px;
-    padding: 0 9px;
+    min-height: 34px;
+    padding: 0 8px;
     font-size: 12px;
   }
 
   .topbarRight {
     flex: 1 1 auto;
+    margin-left: 0;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
   .userPill {
-    padding: 2px 8px 2px 3px;
-    gap: 5px;
-    max-width: 120px;
-  }
-
-  .userAvatar {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
+    padding: 3px 7px;
+    gap: 4px;
+    max-width: 132px;
+    min-height: 30px;
   }
 
   .username {
-    max-width: 5.5rem;
+    max-width: 5.2rem;
     font-size: 11px;
   }
 
+  .roleSeparator,
   .role {
     font-size: 10px;
   }
 
   .logout {
-    min-height: 36px;
-    padding: 0 9px;
+    min-height: 34px;
+    padding: 0 8px;
     font-size: 11px;
   }
 
@@ -426,16 +391,16 @@
     z-index: 25;
     height: auto;
     flex-direction: row;
-    padding: 4px 6px max(6px, env(safe-area-inset-bottom));
+    padding: 4px 4px max(6px, env(safe-area-inset-bottom));
     border-right: 0;
-    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    border-top: 1px solid var(--line-strong);
     background: var(--bg-topbar);
     overflow-x: auto;
     overflow-y: hidden;
   }
 
-  .brand,
-  .navGroupLabel {
+  .brand {
     display: none;
   }
 
@@ -445,39 +410,48 @@
     justify-content: space-around;
     gap: 2px;
     width: 100%;
+    overflow-x: visible;
   }
 
   .sidebar a {
-    flex: 1 0 48px;
+    flex: 1 0 46px;
     min-width: 0;
     flex-direction: column;
     justify-content: center;
     gap: 3px;
     min-height: 46px;
     padding: 5px 2px;
+    border: 0;
     font-size: 10px;
     line-height: 1.15;
     text-align: center;
     white-space: nowrap;
     border-radius: var(--radius-sm);
+    position: relative;
   }
 
   .sidebar a svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .sidebar a[aria-current="page"] {
+    background: var(--surface-raised);
+    color: var(--action-text);
+    border-color: transparent;
   }
 
   .sidebar a[aria-current="page"]::before {
-    left: 24%;
-    right: 24%;
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
     top: 0;
-    bottom: auto;
-    width: auto;
-    height: 2.5px;
-    border-radius: 0 0 3px 3px;
+    height: 2px;
+    background: var(--action);
   }
 
   .logoutArea p {
-    top: 42px;
+    top: 40px;
   }
 }

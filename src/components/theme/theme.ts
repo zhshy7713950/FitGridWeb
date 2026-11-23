@@ -8,9 +8,9 @@ export const themeOptions: ReadonlyArray<{ value: Theme; label: string }> = [
 
 export const themeStorageKey = "fitgrid-theme";
 export const themeColors = {
-  light: "#eef3f9",
-  warm: "#f4efe6",
-  dark: "#070b13",
+  light: "#eaece8",
+  warm: "#f2ede2",
+  dark: "#0a0d10",
 } as const;
 const themeChangeEvent = "fitgrid-theme-change";
 

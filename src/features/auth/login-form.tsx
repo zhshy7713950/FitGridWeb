@@ -95,12 +95,30 @@ export function LoginForm({
     }
   }
 
+  function fillDemoCredentials() {
+    setUsernameInput(UI_DEMO_USERNAME);
+    setPassword(UI_DEMO_PASSWORD);
+    setFieldErrors({});
+    if (retryAfter === 0) setError("");
+  }
+
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       {isUiDemoMode() ? (
         <div className={styles.demoNotice} role="note">
-          <strong>本地演示模式</strong>
-          <span>用户名 <code>{UI_DEMO_USERNAME}</code> · 密码 <code>{UI_DEMO_PASSWORD}</code></span>
+          <div className={styles.demoNoticeText}>
+            <strong>演示账号</strong>
+            <span>
+              <code>{UI_DEMO_USERNAME}</code> / 密码 <code>{UI_DEMO_PASSWORD}</code>
+            </span>
+          </div>
+          <button
+            type="button"
+            className={styles.fillDemoButton}
+            onClick={fillDemoCredentials}
+          >
+            一键填入
+          </button>
         </div>
       ) : null}
       <div className={styles.field}>

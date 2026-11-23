@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode, type SVGProps } from "react";
-import { GridIcon } from "@/components/icons";
+import { BrandMark, GridIcon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { SessionUser } from "@/features/auth/types";
 import { browserBasePath } from "@/lib/app-paths";
@@ -78,36 +78,11 @@ function hierarchicalBackLink(pathname: string): { href: string; label: string }
   return null;
 }
 
-function breadcrumbTitle(pathname: string): string {
-  const normalized = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
-  const segments = normalized.split("/").filter(Boolean);
-  if (segments[0] === "grids") {
-    if (segments[1] === "new") return "新建网格策略";
-    if (segments[1] === "import") return "导入网格数据";
-    if (segments[2] === "valuation") return "估值观察";
-    if (segments[2] === "edit") return "编辑网格策略";
-    if (segments.length === 2) return "网格明细";
-    return "网格策略";
-  }
-  if (segments[0] === "price-alerts") {
-    if (segments[1] === "new") return "创建股价提醒";
-    if (segments[2] === "edit") return "编辑股价提醒";
-    if (segments.length === 2) return "提醒详情";
-    return "股价提醒";
-  }
-  if (normalized === "/settings/notifications") return "通知设置";
-  if (normalized === "/settings/security") return "安全设置";
-  if (normalized === "/admin") return "账号管理";
-  if (normalized === "/admin/data") return "数据管理";
-  return "工作台";
-}
-
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const pathname = appPathname(usePathname());
   const gridsCurrent = pathname === "/grids" || pathname.startsWith("/grids/");
   const alertsCurrent = pathname === "/price-alerts" || pathname.startsWith("/price-alerts/");
   const backLink = hierarchicalBackLink(pathname);
-  const currentTitle = breadcrumbTitle(pathname);
   const navigationRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -116,8 +91,6 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
       inline: "nearest",
     });
   }, [pathname]);
-
-  const avatarInitial = (user.username.trim().charAt(0) || "F").toUpperCase();
 
   return (
     <div className={styles.shell}>
@@ -128,39 +101,36 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
               <span aria-hidden="true">←</span>
               <span>{backLink.label}</span>
             </Link>
-          ) : (
-            <span className={styles.mobileBrand} aria-hidden="true">FG</span>
-          )}
-          <div className={styles.breadcrumb}>
-            <span>工作台</span>
-            <span aria-hidden="true">/</span>
-            <strong>{currentTitle}</strong>
+          ) : null}
+          <div
+            className={backLink ? `${styles.mobileBrand} ${styles.mobileBrandHideOnBack}` : styles.mobileBrand}
+            aria-hidden="true"
+          >
+            <BrandMark size={24} />
+            <span className={styles.mobileBrandName}>FitGrid</span>
           </div>
         </div>
 
         <div className={styles.topbarRight}>
+          <ThemeToggle />
           <div className={styles.userPill}>
-            <span className={styles.userAvatar} aria-hidden="true">{avatarInitial}</span>
             <span className={styles.username} title={user.username}>
               {user.username}
             </span>
+            <span className={styles.roleSeparator} aria-hidden="true">/</span>
             <span className={styles.role}>{user.role === "admin" ? "管理员" : "普通用户"}</span>
           </div>
-          <ThemeToggle />
           <LogoutButton />
         </div>
       </header>
 
       <nav ref={navigationRef} aria-label="主导航" className={styles.sidebar}>
         <div className={styles.brand}>
-          <div className={styles.brandMark} aria-hidden="true">
-            <GridIcon />
-          </div>
+          <BrandMark size={26} />
           <span className={styles.brandName}>FitGrid</span>
         </div>
 
         <div className={styles.navSection}>
-          <div className={styles.navGroupLabel}>投研与策略</div>
           <Link href="/grids" aria-current={gridsCurrent ? "page" : undefined}>
             <GridIcon />
             <span>网格产品</span>
@@ -172,7 +142,6 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
 
           {user.role === "admin" ? (
             <>
-              <div className={styles.navGroupLabel}>管理</div>
               <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>
                 <AccountsIcon />
                 <span>账号管理</span>
@@ -184,7 +153,6 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
             </>
           ) : null}
 
-          <div className={styles.navGroupLabel}>系统</div>
           <Link href="/settings/notifications" aria-current={pathname === "/settings/notifications" ? "page" : undefined}>
             <NotificationIcon />
             <span>通知设置</span>

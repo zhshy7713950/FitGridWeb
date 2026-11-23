@@ -439,7 +439,9 @@ export function GridDetailView({
               {recalculating ? "正在计算…" : "重新计算"}
             </button>
             <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
-            <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
+            <Link className={styles.primaryAction} href={`/grids/${detail.id}/valuation`}>
+              查看估值
+            </Link>
             <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>
               创建股价提醒
             </Link>
@@ -465,7 +467,9 @@ export function GridDetailView({
               {recalculating ? "正在计算…" : "重新计算"}
             </button>
             <Link href={`/grids/${detail.id}/edit`}>编辑产品</Link>
-            <Link href={`/grids/${detail.id}/valuation`}>查看估值</Link>
+            <Link className={styles.primaryAction} href={`/grids/${detail.id}/valuation`}>
+              查看估值
+            </Link>
             <Link href={`/price-alerts/new?code=${encodeURIComponent(detail.productCode)}`}>
               创建股价提醒
             </Link>

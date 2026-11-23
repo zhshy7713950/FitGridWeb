@@ -13,6 +13,7 @@ export interface ChartLine {
   key: Key;
   label: string;
   color: string;
+  dashed?: boolean;
 }
 interface Reference {
   label: string;
@@ -250,6 +251,15 @@ export function HistoryChart({
               <stop offset="100%" stopColor="var(--chart-area-bottom)" />
             </linearGradient>
           </defs>
+          <rect
+            x={left}
+            y={top}
+            width={Math.max(0, right - left)}
+            height={Math.max(0, bottom - top)}
+            fill="var(--chart-plot-bg, var(--canvas))"
+            stroke="var(--line, var(--border))"
+            strokeWidth="1"
+          />
           {[0, 0.25, 0.5, 0.75, 1].map((t) => (
             <g key={t}>
               <line
@@ -257,7 +267,7 @@ export function HistoryChart({
                 x2={right}
                 y1={top + t * (bottom - top)}
                 y2={top + t * (bottom - top)}
-                stroke="var(--grid-line)"
+                stroke="var(--chart-grid, var(--grid-line))"
               />
               <text x={left - 7} y={top + t * (bottom - top) + 3.5} textAnchor="end">
                 {format(String(high - t * (high - low)), unit)}
@@ -316,7 +326,8 @@ export function HistoryChart({
                   d={d}
                   fill="none"
                   stroke={line.color}
-                  strokeWidth={idx === 0 ? '2' : '1.4'}
+                  strokeWidth={idx === 0 ? '2.1' : '1.5'}
+                  strokeDasharray={line.dashed ? '4 3' : undefined}
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
                 />
@@ -327,14 +338,26 @@ export function HistoryChart({
             );
           })}
           {active ? (
-            <line
-              x1={x(active.date)}
-              x2={x(active.date)}
-              y1={top}
-              y2={bottom}
-              stroke="var(--text-muted)"
-              strokeDasharray="3 3"
-            />
+            <g>
+              <line
+                x1={x(active.date)}
+                x2={x(active.date)}
+                y1={top}
+                y2={bottom}
+                stroke="var(--action, var(--text-muted))"
+                strokeDasharray="3 3"
+              />
+              {lines[0] && number(active[lines[0].key]) !== null && points.length > 1 ? (
+                <circle
+                  cx={x(active.date)}
+                  cy={y(Number(active[lines[0].key]))}
+                  r="3.5"
+                  fill={lines[0].color}
+                  stroke="var(--chart-plot-bg, var(--surface))"
+                  strokeWidth="1.5"
+                />
+              ) : null}
+            </g>
           ) : null}
         </svg>
       </div>
@@ -343,7 +366,11 @@ export function HistoryChart({
         <div className={styles.legend}>
           {lines.map((l) => (
             <span key={l.key} className={styles.legendItem}>
-              <i className={styles.legendLine} style={{ background: l.color }} />
+              {l.dashed ? (
+                <i className={`${styles.legendLine} ${styles.legendDashed}`} style={{ borderColor: l.color }} />
+              ) : (
+                <i className={styles.legendLine} style={{ background: l.color }} />
+              )}
               {l.label}
             </span>
           ))}

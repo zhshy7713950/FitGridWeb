@@ -5,26 +5,27 @@
   padding: 32px;
   color: var(--text);
   background-color: var(--canvas);
-  background: var(--bg-canvas-layer);
+  background-image: none;
 }
 
 .card {
   width: min(760px, 100%);
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .header {
-  min-height: 62px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 28px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
   background: var(--surface-raised);
 }
 
@@ -34,26 +35,21 @@
   gap: 10px;
   color: var(--text);
   text-decoration: none;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wordmark svg {
+  flex: 0 0 auto;
 }
 
 .headerActions {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.wordmark span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--action);
-  color: var(--on-action);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .expiry,
@@ -63,78 +59,108 @@
 
 .rail {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-  padding: 0 28px;
-  border-bottom: 1px solid var(--border);
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong, var(--border-strong));
+  background: var(--canvas);
   list-style: none;
+  counter-reset: invite-step;
 }
 
 .rail li {
-  position: relative;
+  counter-increment: invite-step;
+  min-height: 42px;
+  min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 48px;
+  padding: 8px 12px;
+  border-right: 1px solid var(--line, var(--border));
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.rail li::after {
-  position: absolute;
-  right: 12px;
-  width: 30px;
-  height: 1px;
-  content: "";
-  background: var(--border);
-}
-
-.rail li:last-child::after {
-  content: none;
+.rail li:last-child {
+  border-right: 0;
 }
 
 .rail li > span {
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong, var(--border-strong));
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  flex: 0 0 auto;
 }
 
-.rail .activeStep,
-.rail .completeStep {
-  color: var(--text);
-  font-weight: 600;
+.rail li > span::before {
+  content: "0" counter(invite-step);
+}
+
+.rail .activeStep {
+  background: var(--action-tint);
+  color: var(--action-text);
+  box-shadow: inset 0 -2px 0 var(--action);
+  font-weight: 700;
 }
 
 .rail .activeStep > span {
   border-color: var(--action);
   background: var(--action);
+  color: var(--on-action);
+}
+
+.rail .completeStep {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  font-weight: 600;
 }
 
 .rail .completeStep > span {
   border-color: var(--emerald);
   background: var(--emerald);
+  color: var(--on-positive);
 }
 
 .formPanel,
 .statusPanel,
 .inlineStatus {
-  padding: 36px 28px 40px;
+  padding: 32px 24px 36px;
 }
 
 .formPanel {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(280px, 1.14fr);
-  gap: 44px;
+  gap: 36px;
+}
+
+.formHeading,
+.formHeading h1,
+.statusPanel h1,
+.inlineStatus h1 {
+  min-width: 0;
 }
 
 .formHeading h1,
 .statusPanel h1,
 .inlineStatus h1 {
   margin: 0;
-  font-size: clamp(24px, 3.6vw, 32px);
-  letter-spacing: -0.03em;
+  font-size: clamp(22px, 3.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   color: var(--text);
 }
 
@@ -145,24 +171,24 @@
   margin: 12px 0 0;
   color: var(--text-secondary);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   margin: 0 0 10px;
-  padding: 3px 9px;
-  border-radius: 99px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--emerald-border);
   background: var(--emerald-bg);
   color: var(--emerald);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .expiry {
-  margin: 20px 0 0;
+  margin: 18px 0 0;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.6;
@@ -171,32 +197,39 @@
 .form {
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .field {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  min-width: 0;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-secondary);
 }
 
 .field input {
   width: 100%;
-  min-height: 42px;
+  min-width: 0;
+  height: 40px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong, var(--border-strong));
   border-radius: var(--radius-sm);
   color: var(--text);
-  background: var(--surface-raised);
+  background: var(--canvas);
   font-size: 14px;
   transition: border-color var(--transition), background var(--transition);
 }
 
 .field input:focus {
-  outline: none;
-  border-color: var(--action);
-  background: var(--surface);
+  outline: 2px solid var(--action);
+  outline-offset: -1px;
+  background: var(--surface-raised);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--rose);
 }
 
 .fieldError,
@@ -219,6 +252,7 @@
   background: var(--rose-bg);
   font-size: 12px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .primaryAction,
@@ -232,17 +266,18 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition), border-color var(--transition), opacity var(--transition);
 }
 
 .primaryAction {
-  border: 0;
+  border: 1px solid var(--action);
   background: var(--action);
   color: var(--on-action);
 }
 
 .primaryAction:hover:not(:disabled) {
   background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .primaryAction:disabled {
@@ -254,14 +289,19 @@
   width: fit-content;
   margin-top: 22px;
   padding: 0 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong, var(--border-strong));
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-raised);
 }
 
-.secondaryAction:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+.secondaryAction:hover:not(:disabled) {
+  background: var(--surface-active, var(--bg-hover));
+  border-color: var(--text-muted);
+}
+
+.secondaryAction:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
 }
 
 .statusPanel {
@@ -284,7 +324,7 @@
   display: grid;
   place-items: center;
   margin-bottom: 16px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   font-weight: 900;
 }
 
@@ -301,7 +341,7 @@
 }
 
 .spinner {
-  border: 2px solid var(--border);
+  border: 2px solid var(--line-strong, var(--border));
   border-top-color: var(--action-text);
   animation: spin 800ms linear infinite;
 }
@@ -326,24 +366,21 @@
 
   .header {
     flex-wrap: wrap;
-    padding: 10px 18px;
-  }
-
-  .rail,
-  .formPanel,
-  .statusPanel {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding: 10px 14px;
+    gap: 10px;
   }
 
   .rail li {
-    min-height: 44px;
+    min-height: 40px;
+    padding: 8px 4px;
     font-size: 11px;
+    gap: 5px;
   }
 
-  .rail li::after {
-    right: 8px;
-    width: 12px;
+  .formPanel,
+  .statusPanel {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
   .formPanel {

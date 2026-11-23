@@ -266,11 +266,11 @@ export function AdminWorkspaceView({
     <section className={styles.workspace} aria-labelledby="admin-title">
       <header className={styles.heading}>
         <div>
-          <p>已载入 {controller.items.length} 个账号</p>
           <h1 id="admin-title">账号管理</h1>
+          <p>已载入 {controller.items.length} 个账号</p>
         </div>
         {controller.initialError?.status === 403 || controller.pageError?.status === 403 ? (
-          <span className={styles.authority}>管理员权限未通过</span>
+          <span className={`${styles.authority} ${styles.authorityDenied}`}>管理员权限未通过</span>
         ) : (
           <span className={styles.authority}>管理员权限已验证</span>
         )}

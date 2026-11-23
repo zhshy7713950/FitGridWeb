@@ -380,7 +380,13 @@ function ProductAlertCard({
                       </div>
                       <div className={styles.gapBar}>
                         <div
-                          className={`${styles.gapFill} ${dist.near ? styles.gapFillNear : ""}`}
+                          className={`${styles.gapFill} ${
+                            !rule.enabled
+                              ? styles.gapFillPaused
+                              : dist.near
+                                ? styles.gapFillNear
+                                : ""
+                          }`}
                           style={{ width: `${dist.progress}%` }}
                         />
                       </div>

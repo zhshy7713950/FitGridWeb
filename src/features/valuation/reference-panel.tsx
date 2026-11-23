@@ -148,7 +148,7 @@ export function ReferencePanel({
                 {number(plan.baseAmount)} {currency}
               </strong>
             </div>
-            <div className={styles.planStat}>
+            <div className={`${styles.planStat} ${styles.planStatAccent}`}>
               <span>实际首笔金额</span>
               <strong>
                 {number(plan.firstAmount)} {currency}

@@ -193,24 +193,24 @@ describe.sequential("database-free UI demo", () => {
     dark: "曜黑",
   };
   const themeColorHex: Record<"light" | "warm" | "dark", string> = {
-    light: "#eef3f9",
-    warm: "#f4efe6",
-    dark: "#070b13",
+    light: "#eaece8",
+    warm: "#f2ede2",
+    dark: "#0a0d10",
   };
   const bodyRgb: Record<"light" | "warm" | "dark", string> = {
-    light: "rgb(238, 243, 249)",
-    warm: "rgb(244, 239, 230)",
-    dark: "rgb(7, 11, 19)",
+    light: "rgb(234, 236, 232)",
+    warm: "rgb(242, 237, 226)",
+    dark: "rgb(10, 13, 16)",
   };
   const surfaceHexPattern: Record<"light" | "warm" | "dark", RegExp> = {
-    light: /^#(?:fff|ffffff)$/i,
-    warm: /^#fffefb$/i,
-    dark: /^#111827$/i,
+    light: /^#f6f7f4$/i,
+    warm: /^#faf7f1$/i,
+    dark: /^#11161c$/i,
   };
   const surfaceRgb: Record<"light" | "warm" | "dark", string> = {
-    light: "rgb(255, 255, 255)",
-    warm: "rgb(255, 254, 251)",
-    dark: "rgb(17, 24, 39)",
+    light: "rgb(246, 247, 244)",
+    warm: "rgb(250, 247, 241)",
+    dark: "rgb(17, 22, 28)",
   };
 
   async function selectTheme(page: Page, theme: "light" | "warm" | "dark") {
@@ -307,8 +307,8 @@ describe.sequential("database-free UI demo", () => {
     const medium = page.locator('tbody tr[data-grid-size="medium"]');
     const large = page.locator('tbody tr[data-grid-size="large"]');
     await medium.waitFor();
-    const expectedMedium = theme === "dark" ? "rgb(56, 189, 248)" : "rgb(10, 79, 110)";
-    const expectedLarge = theme === "dark" ? "rgb(245, 158, 11)" : "rgb(115, 71, 0)";
+    const expectedMedium = theme === "dark" ? "rgb(56, 189, 248)" : theme === "warm" ? "rgb(20, 88, 115)" : "rgb(15, 91, 120)";
+    const expectedLarge = theme === "dark" ? "rgb(251, 191, 36)" : theme === "warm" ? "rgb(126, 75, 0)" : "rgb(118, 70, 0)";
     expect(await medium.locator("td:nth-child(2) span").evaluate(e => getComputedStyle(e).color)).toBe(expectedMedium);
     expect(await large.locator("td:nth-child(2) span").evaluate(e => getComputedStyle(e).color)).toBe(expectedLarge);
     await page.screenshot({ path: `/tmp/fitgrid-theme-${theme}-detail.png`, fullPage: true });
@@ -655,8 +655,8 @@ describe.sequential("database-free UI demo", () => {
     expect(mediumPalette.backgrounds[0]).not.toBe(smallPalette.backgrounds[0]);
     expect(largePalette.backgrounds[0]).not.toBe(smallPalette.backgrounds[0]);
     expect(mediumPalette.backgrounds[0]).not.toBe(largePalette.backgrounds[0]);
-    expect(mediumPalette.labelColor).toBe("rgb(10, 79, 110)");
-    expect(largePalette.labelColor).toBe("rgb(115, 71, 0)");
+    expect(mediumPalette.labelColor).toBe("rgb(15, 91, 120)");
+    expect(largePalette.labelColor).toBe("rgb(118, 70, 0)");
     const mediumRow = page.locator('tbody tr[data-grid-size="medium"]');
     const mediumDefaultBackground = mediumPalette.backgrounds[0];
     await mediumRow.locator("td").first().click();

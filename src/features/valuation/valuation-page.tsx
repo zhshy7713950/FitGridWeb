@@ -12,13 +12,13 @@ import type { ReferenceOptions } from './reference-plan';
 import styles from './valuation.module.css';
 
 const priceLines: ChartLine[] = [
-  { key: 'value', label: '收盘价', color: 'var(--action-text)' },
-  { key: 'ma250', label: 'MA250', color: 'var(--warning)' },
-  { key: 'ma500', label: 'MA500', color: 'var(--positive)' },
+  { key: 'value', label: '收盘价', color: 'var(--text)' },
+  { key: 'ma250', label: 'MA250', color: 'var(--action)' },
+  { key: 'ma500', label: 'MA500', color: 'var(--positive)', dashed: true },
 ];
-const metricLines: ChartLine[] = [{ key: 'value', label: '指数估值', color: 'var(--action-text)' }];
-const yieldLines: ChartLine[] = [{ key: 'value', label: '现金分派率', color: 'var(--action-text)' }];
-const indexYieldLines: ChartLine[] = [{ key: 'value', label: '指数股息率', color: 'var(--action-text)' }];
+const metricLines: ChartLine[] = [{ key: 'value', label: '指数估值', color: 'var(--grid-medium)' }];
+const yieldLines: ChartLine[] = [{ key: 'value', label: '现金分派率', color: 'var(--grid-medium)' }];
+const indexYieldLines: ChartLine[] = [{ key: 'value', label: '指数股息率', color: 'var(--grid-medium)' }];
 
 type ChartTab = 'all' | 'price' | 'pe' | 'pb' | 'yield';
 type TimeRange = '3y' | '5y' | 'all';
@@ -338,7 +338,7 @@ export function ValuationPage({ id }: { id: string }) {
           references: [
             { label: 'P30', value: visible.pe.stats.p30, color: 'var(--positive)' },
             { label: 'P50（中位数）', value: visible.pe.stats.p50, color: 'var(--text-muted)' },
-            { label: 'P70', value: visible.pe.stats.p70, color: 'var(--warning)' },
+            { label: 'P70', value: visible.pe.stats.p70, color: 'var(--negative)' },
           ],
           foot: `${visible.pe.source ?? '暂无来源'} · ${frequencyLabel(visible.pe.frequency)} · ${visible.pe.stats.validCount}样本 · 检查于 ${checked(visible.pe.checkedAt)}`,
         },
@@ -355,7 +355,7 @@ export function ValuationPage({ id }: { id: string }) {
           references: [
             { label: 'P30', value: visible.pb.stats.p30, color: 'var(--positive)' },
             { label: 'P50（中位数）', value: visible.pb.stats.p50, color: 'var(--text-muted)' },
-            { label: 'P70', value: visible.pb.stats.p70, color: 'var(--warning)' },
+            { label: 'P70', value: visible.pb.stats.p70, color: 'var(--negative)' },
           ],
           foot: `${visible.pb.source ?? '暂无来源'} · ${frequencyLabel(visible.pb.frequency)} · ${visible.pb.stats.validCount}样本 · 检查于 ${checked(visible.pb.checkedAt)}`,
         },
@@ -375,7 +375,7 @@ export function ValuationPage({ id }: { id: string }) {
           timeRange,
         ),
         references: [
-          { label: 'P30', value: dy.stats.p30, color: 'var(--warning)' },
+          { label: 'P30', value: dy.stats.p30, color: 'var(--negative)' },
           { label: 'P50（中位数）', value: dy.stats.p50, color: 'var(--text-muted)' },
           { label: 'P70', value: dy.stats.p70, color: 'var(--positive)' },
         ],
@@ -509,7 +509,13 @@ export function ValuationPage({ id }: { id: string }) {
       {visible ? (
         <>
           <section
-            className={`${styles.gaugeGrid} ${isReit ? styles.gaugeGridSingle : ''}`}
+            className={`${styles.gaugeGrid} ${
+              isReit
+                ? styles.gaugeGridSingle
+                : !visible.dividendYield
+                  ? styles.gaugeGridTwo
+                  : ''
+            }`}
             aria-label="核心估值分位"
           >
             {isReit ? (
