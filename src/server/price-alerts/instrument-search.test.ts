@@ -23,6 +23,14 @@ describe("real instrument candidates", () => {
     expect(await searchInstruments("cn", "510880.SZ", {})).toEqual([]);
     expect((await searchInstruments("cn", "510880.SH", {}))[0].code).toBe("510880.SH");
   });
+  it("includes Tencent QDII ETFs in mainland searches and respects the exchange suffix", async () => {
+    vi.stubGlobal("fetch", async () => new Response(String.raw`v_hint="sh~513650~\u6807\u666e500ETF\u5357\u65b9~bp500etfnf~QDII-ETF"`));
+    const candidate = { code: "513650.SH", name: "标普500ETF南方", market: "cn", currency: "CNY", kind: "etf", exchange: "上海证券交易所" };
+    expect(await searchInstruments("cn", "513650", {})).toEqual([candidate]);
+    expect(await searchInstruments("cn", "513650.SH", {})).toEqual([candidate]);
+    expect(await searchInstruments("cn", "标普500ETF南方", {})).toEqual([candidate]);
+    expect(await searchInstruments("cn", "513650.SZ", {})).toEqual([]);
+  });
   it("keeps real US equities and ETFs while filtering foreign listings", async () => {
     vi.stubGlobal("fetch", async () => new Response(await fixture("yahoo-search-aapl.json")));
     const rows = await searchInstruments("us", "AAPL", {});

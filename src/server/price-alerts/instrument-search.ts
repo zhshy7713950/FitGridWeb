@@ -14,7 +14,7 @@ export async function searchInstruments(market: Market, query: string, options: 
     const hints = (JSON.parse(match[1]) as string).replace(/\\u([a-f0-9]{4})/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
     for (const hint of hints.split("^")) {
       const [exchange, code, name, , kind] = hint.split("~");
-      if (!["sh", "sz"].includes(exchange) || !/^\d{6}$/.test(code) || !name || !["GP", "ETF", "FD"].includes(kind)) continue;
+      if (!["sh", "sz"].includes(exchange) || !/^\d{6}$/.test(code) || !name || !["GP", "ETF", "QDII-ETF", "FD"].includes(kind)) continue;
       if (exchange === "sh" ? !/^[65]/.test(code) : !/^(?:0|3|15|16|18)/.test(code)) continue;
       const canonical = `${code}.${exchange.toUpperCase()}`;
       if (explicit && canonical !== explicit) continue;
